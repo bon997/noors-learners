@@ -1,0 +1,4 @@
+Saud Al-Shuraim (Hafs 'an 'Asim), verse-by-verse recordings.
+Source: https://github.com/Raf0707/q7h_shuraym (Quran7Hours, EveryAyah-style files from shuraym.zip; no formal licence stated).
+Used in good faith in the free version of Noor's Learners; get written permission before any paid use.
+Re-encoded to AAC 28 kbps mono, one file per surah, verse timings in index.json.

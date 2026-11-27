@@ -1,0 +1,4 @@
+Mohamed Siddiq Al-Minshawi - Murattal (Hafs 'an 'Asim), verse-by-verse recordings.
+Source: https://github.com/aziz1media/minshawi-new-murattal-64 (EveryAyah-style files, shared freely; no formal licence stated).
+Used in good faith in the free version of Noor's Learners; get written permission before any paid use.
+Re-encoded to AAC 28 kbps mono, one file per surah, verse timings in index.json.
