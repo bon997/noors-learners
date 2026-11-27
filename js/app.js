@@ -568,13 +568,13 @@ function hz(n){ return S.hifz[n]=S.hifz[n]||{v:[],listened:false,repeated:false}
 function surahStatus(s){ const h=S.hifz[s.n]; if(!h) return ['new',t('newS')]; if(h.done){ const days=(Date.now()-new Date(h.last||h.done))/864e5; return days>7?['review',t('review')]:['mem',t('memorized')] }
   return (h.v||[]).some(Boolean)||h.listened?['learn',t('learning')]:['new',t('newS')] }
 const RECITERS=[{id:'husary',name:'Mahmoud Khalil Al-Husary',ar:'محمود خليل الحصري',dir:'quran',packed:1},{id:'alafasy',name:'Mishary Alafasy',ar:'مشاري العفاسي',dir:'quran-alafasy',basm:'001001',packed:1},{id:'sudais',name:'Abdul Rahman Al-Sudais',ar:'عبد الرحمن السديس',dir:'quran-sudais',packed:1},{id:'muaiqly',name:'Maher Al-Muaiqly',ar:'ماهر المعيقلي',dir:'quran-muaiqly',basm:'001001',packed:1},{id:'minshawi',name:'Mohamed Siddiq Al-Minshawi',ar:'محمد صديق المنشاوي',dir:'quran-minshawi',basm:'001001',packed:1},{id:'shuraim',name:'Saud Al-Shuraim',ar:'سعود الشريم',dir:'quran-shuraim',basm:'001001',packed:1},{id:'afif',name:'Afif Mohammed Taj',ar:'عفيف محمد تاج',dir:'quran-afif',basm:'own',packed:1,only:[12,18,19,36,67],part:{36:'1–40',12:'1–57'}}];
-const recFor=n=>RECITERS.filter(r=>!r.only||r.only.includes(n));
+const recFor=n=>{ const ss=(window.SURAHS||[]).find(x=>x.n===n); return RECITERS.filter(r=>(!r.only||r.only.includes(n))&&(!ss||!ss.recs||ss.recs.includes(r.id))); };
 const reciter=()=>RECITERS.find(r=>r.id===(S&&S.reciter))||RECITERS[0];
 const RIDX={};
 async function recIndex(R){ if(!R.packed) return null; if(!RIDX[R.id]){ try{ RIDX[R.id]=await (await fetch(`${R.dir}/index.json`)).json() }catch(_){ RIDX[R.id]={} } } return RIDX[R.id] }
 function playAyah(code,rate){ return new Promise(async res=>{ try{ const el=RC.el||(RC.el=new Audio()); el.onended=null; clearInterval(RC.tick); let R=reciter(); if(R.only&&!R.only.includes(code==='001000'?RC.n:+code.slice(0,3))) R=RECITERS[0]; let k=code==='001000'&&R.basm?(R.basm==='own'?String(RC.n).padStart(3,'0')+'000':R.basm):code; el.playbackRate=rate||1; try{el.preservesPitch=true}catch(_){}
   let done=false; const f=(d)=>{ if(!done){done=true; clearInterval(RC.tick); res(d||el.duration||2)} }; el.onerror=()=>f(2);
-  let ix=await recIndex(R), seg=ix&&ix[k]; if(!seg&&R.only){ R=RECITERS[0]; k=code; ix=await recIndex(R); seg=ix&&ix[k]; }
+  let ix=await recIndex(R), seg=ix&&ix[k]; if(!seg&&R!==RECITERS[0]){ R=RECITERS[0]; k=code; ix=await recIndex(R); seg=ix&&ix[k]; }
   if(seg){ const url=`${R.dir}/${seg[0]}.mp4`, a=seg[1], b=seg[2]; RC.dur=b-a;
     if(!el.src.endsWith(url)){ el.src=url; await new Promise(r=>{ if(el.readyState>=1) return r(); el.onloadedmetadata=()=>r(); setTimeout(r,4000) }) }
     el.currentTime=a; el.onended=()=>f(b-a); RC.tick=setInterval(()=>{ if(el.currentTime>=b-0.02){ el.pause(); f(b-a) } },30);
@@ -584,7 +584,7 @@ function playAyah(code,rate){ return new Promise(async res=>{ try{ const el=RC.e
    Highlight follows the audio (timeupdate); lock-screen controls via Media Session. */
 async function streamSurah(s,from,rate,mark,verses,bas,run){
   const el=RC.el||(RC.el=new Audio()); el.ontimeupdate=null; el.onended=null; clearInterval(RC.tick);
-  const pad=String(s.n).padStart(3,'0'); let R=reciter(); if(R.only&&!R.only.includes(s.n)) R=RECITERS[0];
+  const pad=String(s.n).padStart(3,'0'); let R=reciter(); if((R.only&&!R.only.includes(s.n))||(s.recs&&!s.recs.includes(R.id))) R=RECITERS[0];
   if(from===0&&s.basmala&&!(R.basm==='own')){ mark(bas); await playAyah('001000',rate); if(run!==RC.run) return false; }
   let startFrom=from;
   while(true){
@@ -621,12 +621,14 @@ async function streamSurah(s,from,rate,mark,verses,bas,run){
 }
 function surahList(){
   app.innerHTML=topBar(t('surahs'),'world-quran')+`<p style="margin:0 4px 12px;font-weight:600">${esc(t('surahs_d'))}</p>
-  ${['short','special','juz','long'].map(g=>[g,SUR.filter(s=>(s.grp||(s.long?'long':'short'))===g)]).filter(([g,l])=>l.length).map(([g,list])=>`<h2 class="sec">${esc(t({short:'shortS',special:'specS',juz:'juzS',long:'longS'}[g]))}</h2><div class="slist">${list.map(s=>{const [k,lab]=surahStatus(s);const h=S.hifz[s.n]||{};const m=(h.v||[]).filter(Boolean).length;
+  ${['short','special','juz','long','all'].map(g=>[g,g==='all'?SUR.filter(s=>s.n<=114).slice().sort((a,b)=>a.n-b.n):SUR.filter(s=>(s.grp||(s.long?'long':'short'))===g)]).filter(([g,l])=>l.length).map(([g,list])=>`<h2 class="sec">${esc(t({short:'shortS',special:'specS',juz:'juzS',long:'longS',all:'allS'}[g]))}</h2><div class="slist">${list.map(s=>{const [k,lab]=surahStatus(s);const h=S.hifz[s.n]||{};const m=(h.v||[]).filter(Boolean).length;
     return `<a class="scard" href="#surah-${s.n}"><span class="sar">${s.ar}</span><span class="stx"><b>${esc(s.en)}</b><small>${esc(S.lang==='sv'?s.mean_sv:s.mean_en)} · ${s.v.length} ${esc(t('verses'))}</small>
     <span class="sbar"><i style="width:${Math.round(m/s.v.length*100)}%"></i></span><span class="badge b-${k}">${esc(lab)}</span></span>${starRow(surahStars(s.n))}</a>`}).join('')}</div>`).join('')}`;
   wire();
 }
 function surahPage(n,startMode){
+  { const ls=SUR.find(x=>x.n===n); if(ls&&ls.lazy&&!ls.loaded){ stopRecite(); app.innerHTML=topBar(ls.en,'surahs')+`<div class="panel" style="text-align:center"><p>${esc(t('loading'))}</p></div>`;
+    fetch(ls.lazy).then(r=>r.json()).then(v=>{ ls.v=v; ls.loaded=1; if(location.hash.startsWith('#surah-'+n)) surahPage(n,startMode); }).catch(()=>{ app.innerHTML=topBar(ls.en,'surahs')+`<div class="panel"><p>${esc(t('offline')||'Could not load. Check your internet connection.')}</p></div>`; wire(); }); return; } }
   stopRecite(); RC.n=n; const s=SUR.find(x=>x.n===n), h=hz(n); let mode=startMode||'listen', showTr=S.showTr!==false, showMean=S.showMean!==false&&S.lang!=='ar', rate=1, reps=LV().n===5?3:1;
   const meanOf=v=>S.lang==='sv'&&v.sv?v.sv:v.en; let from=0;
   const header=()=>{ const m=(h.v||[]).filter(Boolean).length; return `<div class="panel shead"><div class="sar sname">${s.ar}</div><div><b style="font-size:20px">${esc(s.en)}</b> · ${esc(S.lang==='sv'?s.mean_sv:s.mean_en)}<br><small>${esc(s['note_'+S.lang]||s.note_en)}</small>
