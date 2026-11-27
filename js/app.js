@@ -589,11 +589,11 @@ async function streamSurah(s,from,rate,mark,verses,bas,run){
   let startFrom=from;
   while(true){
     let ix=await recIndex(R); if(run!==RC.run) return false;
-    const segs=s.v.map((_,i)=>ix&&ix[`${pad}${String(i+1).padStart(3,'0')}`]);
+    const segs=s.v.map(v=>ix&&ix[v.audio]);
     if(!segs[startFrom]){ if(R===RECITERS[0]) return true; R=RECITERS[0]; continue; }
     let last=startFrom; while(last+1<segs.length&&segs[last+1]) last++;
     const own=startFrom===0&&R.basm==='own'&&ix[`${pad}000`]; const t0=own?own[1]:segs[startFrom][1], tEnd=segs[last][2];
-    const url=`${R.dir}/${pad}.mp4`;
+    const url=`${R.dir}/${segs[startFrom][0]}.mp4`;
     if(!el.src.endsWith(url)){ el.src=url; await new Promise(r=>{ if(el.readyState>=1) return r(); el.onloadedmetadata=()=>r(); setTimeout(r,5000) }); }
     if(run!==RC.run) return false;
     el.currentTime=t0; el.playbackRate=rate||1; try{el.preservesPitch=true}catch(_){}
@@ -621,7 +621,7 @@ async function streamSurah(s,from,rate,mark,verses,bas,run){
 }
 function surahList(){
   app.innerHTML=topBar(t('surahs'),'world-quran')+`<p style="margin:0 4px 12px;font-weight:600">${esc(t('surahs_d'))}</p>
-  ${[['short',SUR.filter(s=>!s.long)],['long',SUR.filter(s=>s.long)]].map(([g,list])=>`<h2 class="sec">${esc(t(g==='short'?'shortS':'longS'))}</h2><div class="slist">${list.map(s=>{const [k,lab]=surahStatus(s);const h=S.hifz[s.n]||{};const m=(h.v||[]).filter(Boolean).length;
+  ${['short','special','juz','long'].map(g=>[g,SUR.filter(s=>(s.grp||(s.long?'long':'short'))===g)]).filter(([g,l])=>l.length).map(([g,list])=>`<h2 class="sec">${esc(t({short:'shortS',special:'specS',juz:'juzS',long:'longS'}[g]))}</h2><div class="slist">${list.map(s=>{const [k,lab]=surahStatus(s);const h=S.hifz[s.n]||{};const m=(h.v||[]).filter(Boolean).length;
     return `<a class="scard" href="#surah-${s.n}"><span class="sar">${s.ar}</span><span class="stx"><b>${esc(s.en)}</b><small>${esc(S.lang==='sv'?s.mean_sv:s.mean_en)} · ${s.v.length} ${esc(t('verses'))}</small>
     <span class="sbar"><i style="width:${Math.round(m/s.v.length*100)}%"></i></span><span class="badge b-${k}">${esc(lab)}</span></span>${starRow(surahStars(s.n))}</a>`}).join('')}</div>`).join('')}`;
   wire();
@@ -631,7 +631,7 @@ function surahPage(n,startMode){
   const meanOf=v=>S.lang==='sv'&&v.sv?v.sv:v.en; let from=0;
   const header=()=>{ const m=(h.v||[]).filter(Boolean).length; return `<div class="panel shead"><div class="sar sname">${s.ar}</div><div><b style="font-size:20px">${esc(s.en)}</b> · ${esc(S.lang==='sv'?s.mean_sv:s.mean_en)}<br><small>${esc(s['note_'+S.lang]||s.note_en)}</small>
     <div class="sbar" style="margin-top:8px"><i style="width:${Math.round(m/s.v.length*100)}%"></i></div><small>${esc(t('memorizedOf').replace('{a}',m).replace('{b}',s.v.length))}</small> ${starRow(surahStars(n))}</div></div>`; };
-  const verseHTML=(v,i,hide)=>`<div class="verse${hide?' hidden':''}${(h.v||[])[i]?' known':''}" data-i="${i}"><div class="vtop"><span class="vnum">${AN(i+1)}</span><div class="var">${v.ar}</div></div>
+  const verseHTML=(v,i,hide)=>`<div class="verse${hide?' hidden':''}${(h.v||[])[i]?' known':''}" data-i="${i}"><div class="vtop"><span class="vnum">${AN(v.num||i+1)}</span><div class="var">${v.ar}</div></div>
     <div class="vcover">${esc(v.ar.split(' ').slice(0,LV().n===5?2:1).join(' '))} …</div>
     ${showTr?`<div class="vtr">${esc(v.tr)}</div>`:''}${showMean?`<div class="vmean">${esc(meanOf(v))}</div>`:''}
     ${mode==='memo'?`<div class="row vbtns"><button class="small" data-k="${i}">${esc(t('knew'))}</button><button class="small" data-a="${i}">${esc(t('again2'))}</button></div>`:''}</div>`;
@@ -640,12 +640,12 @@ function surahPage(n,startMode){
     stopRecite();
     const tabs=`<div class="tabs" role="tablist">${[['listen','listen2'],['repeat','repeat2'],['memo','memorize']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k}" data-m="${k}">${esc(t(l))}</button>`).join('')}</div>`;
     const opts=`<div class="row" style="margin:6px 0 12px"><button class="small" id="tTr" aria-pressed="${showTr}">${esc(t('showTr'))}</button>${S.lang!=='ar'?`<button class="small" id="tMe" aria-pressed="${showMean}">${esc(t('showMean'))}</button>`:''}<button class="small" id="tRate" aria-pressed="${rate<1}">🐢 ${esc(rate<1?t('slow'):t('normal'))}</button></div>
-    <div class="recrow"><label for="recSel">🎙️ ${esc(t('reciter'))}</label><select id="recSel" class="chip">${recFor(n).map(r=>`<option value="${r.id}"${r.id===(recFor(n).includes(reciter())?reciter():RECITERS[0]).id?' selected':''}>${esc(S.lang==='ar'?r.ar:r.name)}${r.part&&r.part[n]?' ('+r.part[n]+')':''}${r.id==='husary'?' · '+esc(t('teachStyle')):''}</option>`).join('')}</select>${(()=>{ const dR=recFor(n).includes(reciter())?reciter():RECITERS[0]; const part=dR.part&&dR.part[n]?' ('+dR.part[n]+')':''; return `<a class="chip dlbtn" href="${dR.dir}/${String(n).padStart(3,'0')}.mp4" download="Surah ${esc(s.en)} - ${esc(dR.name)}${part}.m4a">⬇ ${esc(t('download'))}</a>` })()}</div>`;
+    <div class="recrow"><label for="recSel">🎙️ ${esc(t('reciter'))}</label><select id="recSel" class="chip">${recFor(n).map(r=>`<option value="${r.id}"${r.id===(recFor(n).includes(reciter())?reciter():RECITERS[0]).id?' selected':''}>${esc(S.lang==='ar'?r.ar:r.name)}${r.part&&r.part[n]?' ('+r.part[n]+')':''}${r.id==='husary'?' · '+esc(t('teachStyle')):''}</option>`).join('')}</select>${(()=>{ const dR=recFor(n).includes(reciter())?reciter():RECITERS[0]; const part=dR.part&&dR.part[n]?' ('+dR.part[n]+')':''; return `<a class="chip dlbtn" href="${dR.dir}/${s.file||String(n).padStart(3,'0')}.mp4" download="Surah ${esc(s.en)} - ${esc(dR.name)}${part}.m4a">⬇ ${esc(t('download'))}</a>` })()}</div>`;
     let ctrl='';
     if(mode==='listen') ctrl=`<div class="row" style="margin-bottom:10px"><button class="big mint" id="playAll">${esc(t('playSurah'))}</button></div><p class="hint2">${esc(t('tapVerse'))}</p>`;
     if(mode==='repeat') ctrl=`<div class="row" style="margin-bottom:10px"><span style="font-weight:700">${esc(t('repeatTimes'))}:</span>${[1,3,5].map(r=>`<button class="small" data-r="${r}" aria-pressed="${reps===r}">${r}×</button>`).join('')}<button class="big mint" id="goRep">${esc(t('startRepeat'))}</button></div><div class="turn" id="turn"><b>${esc(t('yourTurn'))}</b><span class="tbar"><i id="tbar"></i></span></div>`;
     if(mode==='memo') ctrl=`<p class="hint2">${esc(t('memoHelp'))}</p>`;
-    app.innerHTML=topBar(s.en,'surahs')+header()+tabs+opts+ctrl+`<div class="mushaf">${basm()}${s.v.map((v,i)=>{const sec=(s.sections||[]).find(x=>x.from===i+1);return (sec?`<button class="secard" data-from="${i}"><small>${esc(t('sectionLbl').replace('{a}',sec.from).replace('{b}',sec.to))} · ▶ ${esc(t('playFrom'))}</small><span>${esc(sec[S.lang]||sec.en)}</span></button>`:'')+verseHTML(v,i,mode==='memo')}).join('')}</div>${showMean?`<p class="small2">${esc(s.trans?t('transNote').replace('{t}',s.trans):t('meaningNote'))}</p>`:''}`;
+    app.innerHTML=topBar(s.en,'surahs')+header()+tabs+opts+ctrl+`<div class="mushaf">${basm()}${s.v.map((v,i)=>{const sec=(s.sections||[]).find(x=>x.from===i+1);return (sec?`<button class="secard" data-from="${i}"><small>${esc((sec.from===sec.to?t('verseLbl'):t('sectionLbl')).replace('{a}',s.v[sec.from-1].num||sec.from).replace('{b}',s.v[sec.to-1].num||sec.to))} · ▶ ${esc(t('playFrom'))}</small><span>${esc(sec[S.lang]||sec.en)}</span></button>`:'')+verseHTML(v,i,mode==='memo')}).join('')}</div>${showMean?`<p class="small2">${esc(s.trans?t('transNote').replace('{t}',s.trans):t('meaningNote'))}</p>`:''}`;
     wire();
     app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
     $('#tTr').onclick=()=>{showTr=!showTr;S.showTr=showTr;save();render()};
@@ -689,15 +689,17 @@ function surahPage(n,startMode){
 function duaPage(focus){
   const td=today();
   const card=d=>{ const x=S.duas[d.id]||{}; const said=(x.days||[]).includes(td);
-    return `<div class="panel dua${focus===d.id?' focus':''}" id="d-${d.id}"><div class="dhead"><span class="dic">${d.icon}</span><b>${esc(d['t_'+S.lang]||d.t_en)}</b></div>
+    return `<div class="panel dua${focus===d.id?' focus':''}" id="d-${d.id}"><div class="dhead"><span class="dic">${d.icon}</span><b>${esc(d['t_'+S.lang]||d.t_en)}</b></div>${d.cat==='adhkar'?`<div class="dwhen">${d.when==='evening'?'🌙 '+esc(t('evening')):'☀️ '+esc(t('morning'))+' · 🌙 '+esc(t('evening'))}${d.times>1?` · <b>×${d.times}</b>`:''}</div>`:''}
     <div class="dar">${d.ar}</div><div class="vtr">${esc(d.tr)}</div>${S.lang!=='ar'?`<div class="vmean">${esc(S.lang==='sv'?d.sv:d.en)}</div>`:''}
-    ${d.extra_ar?`<div class="dextra">${d.id==='eat'?`<small>${esc(t('ifForgot'))}:</small>`:''}<div class="dar dar2">${d.extra_ar}</div><div class="vtr">${esc(d.extra_tr)}</div>${S.lang!=='ar'?`<div class="vmean">${esc(S.lang==='sv'?d.extra_sv:d.extra_en)}</div>`:''}</div>`:''}
+    ${d.extra_ar?`<div class="dextra">${d.id==='eat'?`<small>${esc(t('ifForgot'))}:</small>`:d.cat==='adhkar'?`<small>🌙 ${esc(t('evening'))}:</small>`:''}<div class="dar dar2">${d.extra_ar}</div><div class="vtr">${esc(d.extra_tr)}</div>${S.lang!=='ar'?`<div class="vmean">${esc(S.lang==='sv'?d.extra_sv:d.extra_en)}</div>`:''}</div>`:''}
     <div class="dsrc">${esc(t('source'))}: ${esc(d.src)}</div>
-    <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="small" data-say="${d.id}" aria-pressed="${said}">${esc(said?t('saidToday'):t('sayToday'))}</button><button class="small" data-know="${d.id}" aria-pressed="${!!x.known}">${esc(x.known?t('knowItOn'):t('knowIt'))}</button>
+    <div class="row" style="margin-top:10px;justify-content:flex-start">${d.link?`<a class="chip small" href="#${d.link}">▶ ${esc(t('openListen'))}</a>`:''}${d.times>1?(()=>{ const n=x.c&&x.c.d===td?x.c.n:0; return `<button class="small counter" data-count="${d.id}" aria-label="${esc(t('tapCount'))}">👆 ${n} / ${d.times}</button>` })():''}<button class="small" data-say="${d.id}" aria-pressed="${said}">${esc(said?t('saidToday'):t('sayToday'))}</button><button class="small" data-know="${d.id}" aria-pressed="${!!x.known}">${esc(x.known?t('knowItOn'):t('knowIt'))}</button>
     <span class="small2" style="margin:0">${(x.days||[]).length?esc(t('daysSaid').replace('{n}',(x.days||[]).length)):''}</span></div></div>`};
-  app.innerHTML=topBar(t('duas'),'home')+`<p class="hint2" style="margin:0 4px 12px">${esc(t('duaNote'))}</p>`+['day','home','clean','manners'].map(c=>`<h2 class="sec">${esc(t('cat_'+c))}</h2>`+DUA.filter(d=>d.cat===c).map(card).join('')).join('');
+  app.innerHTML=topBar(t('duas'),'home')+`<p class="hint2" style="margin:0 4px 12px">${esc(t('duaNote'))}</p>`+['adhkar','day','home','clean','manners'].map(c=>`<h2 class="sec">${esc(t('cat_'+c))}</h2>`+DUA.filter(d=>d.cat===c).map(card).join('')).join('');
   wire();
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{ const x=S.duas[b.dataset.say]=S.duas[b.dataset.say]||{days:[]}; x.days=x.days||[]; if(!x.days.includes(td)){ x.days.push(td); x.days=x.days.slice(-400); markToday(); doneAct('dua'); unlock(); sfxRight(); confetti(10) } save(); duaPage(focus); });
+  app.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{ const id=b.dataset.count, d=DUA.find(z=>z.id===id); const x=S.duas[id]=S.duas[id]||{days:[]}; x.days=x.days||[]; if(!x.c||x.c.d!==td) x.c={d:td,n:0}; if(x.c.n>=d.times) return; x.c.n++; b.textContent=`👆 ${x.c.n} / ${d.times}`; try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+    if(x.c.n>=d.times){ if(!x.days.includes(td)){ x.days.push(td); x.days=x.days.slice(-400); markToday(); doneAct('dua'); } unlock(); sfxRight(); confetti(16); save(); duaPage(id); } else save(); });
   app.querySelectorAll('[data-know]').forEach(b=>b.onclick=()=>{ const x=S.duas[b.dataset.know]=S.duas[b.dataset.know]||{days:[]}; x.known=!x.known; if(x.known){unlock();sfxRight();confetti(20)} save(); duaPage(focus); });
   if(focus){ const el=document.getElementById('d-'+focus); if(el) setTimeout(()=>el.scrollIntoView({block:'center'}),50); }
 }

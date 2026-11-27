@@ -2,10 +2,10 @@
 window.UI = {
 en: {
   reciter: "Reciter", download: "Download", teachStyle: "slow, best for learning",
-  shortS: "Short surahs", longS: "Longer surahs", transNote: "English translation: {t}. Section summaries are simple explanations for children.", playFrom: "play from here", sectionLbl: "Verses {a}–{b}",
+  shortS: "Short surahs", longS: "Longer surahs", juzS: "Juz 'Amma (part 30)", specS: "Special verses", transNote: "English translation: {t}. Section summaries are simple explanations for children.", playFrom: "play from here", sectionLbl: "Verses {a}–{b}", verseLbl: "Verse {a}",
   learnFirst: "📖 Learn first", didYouKnow: "Did you know?", nowQuiz: "Well done! Now check what you learned.", startQuiz: "Start the quiz", autoPlay: "Auto-play", prevS: "Back", st_learnq: "Learn & quiz: {t}",
   shapes: "Letter shapes", shapes_d: "Lesson 2: how letters change inside words", f_alone: "Alone", f_start: "Start", f_mid: "Middle", f_end: "End", shapeQ: "Which letter is this?", shapeHelp: "Most letters change shape when they join other letters. Tap a letter to hear it.", noJoin: "Never joins the next letter",
-  cat_day: "Every day", cat_home: "Home and going out", cat_clean: "Cleanliness and prayer", cat_manners: "Good manners",
+  cat_adhkar: "Morning & evening adhkar", morning: "Morning", evening: "Evening", openListen: "Open and listen", tapCount: "Tap each time you say it", cat_day: "Every day", cat_home: "Home and going out", cat_clean: "Cleanliness and prayer", cat_manners: "Good manners",
   whoTitle: "Who is learning?", addChild: "Add a child", childName: "Child's name", chooseAvatar: "Pick a picture", chooseLevel: "Age level", chooseLang: "Language", create: "Start learning",
   salam: "Assalamu alaikum, {n}!", todayPath: "Today's path", todayD: "{a} of {b} done", pathDone: "MashaAllah! Today's path is complete.", pathDays: "Paths completed: {n}",
   explore: "Explore", w_quran: "Qur'an & Arabic", w_quran_d: "Letters, reading and surahs", w_islam: "Islam", w_islam_d: "Topics, quizzes and videos", w_duas: "Duas & manners", w_duas_d: "Daily duas and good habits", w_words: "Languages", w_words_d: "English and Swedish words",
@@ -75,10 +75,10 @@ en: {
 },
 sv: {
   reciter: "Recitatör", download: "Ladda ner", teachStyle: "långsam, bäst för att lära",
-  shortS: "Korta suror", longS: "Längre suror", transNote: "Engelsk översättning: {t}. Sammanfattningarna är enkla förklaringar för barn.", playFrom: "spela härifrån", sectionLbl: "Verserna {a}–{b}",
+  shortS: "Korta suror", longS: "Längre suror", juzS: "Juz 'Amma (del 30)", specS: "Särskilda verser", transNote: "Engelsk översättning: {t}. Sammanfattningarna är enkla förklaringar för barn.", playFrom: "spela härifrån", sectionLbl: "Verserna {a}–{b}", verseLbl: "Vers {a}",
   learnFirst: "📖 Lär dig först", didYouKnow: "Visste du?", nowQuiz: "Bra jobbat! Kolla nu vad du har lärt dig.", startQuiz: "Starta quizet", autoPlay: "Spela automatiskt", prevS: "Bakåt", st_learnq: "Lär & quiz: {t}",
   shapes: "Bokstävernas former", shapes_d: "Lektion 2: hur bokstäver ändras i ord", f_alone: "Ensam", f_start: "Början", f_mid: "Mitten", f_end: "Slutet", shapeQ: "Vilken bokstav är det här?", shapeHelp: "De flesta bokstäver ändrar form när de sätts ihop med andra. Tryck på en bokstav för att höra den.", noJoin: "Binds aldrig till nästa bokstav",
-  cat_day: "Varje dag", cat_home: "Hemma och ute", cat_clean: "Renlighet och bön", cat_manners: "Gott uppförande",
+  cat_adhkar: "Morgon- och kvällsadhkar", morning: "Morgon", evening: "Kväll", openListen: "Öppna och lyssna", tapCount: "Tryck varje gång du säger det", cat_day: "Varje dag", cat_home: "Hemma och ute", cat_clean: "Renlighet och bön", cat_manners: "Gott uppförande",
   whoTitle: "Vem ska lära sig?", addChild: "Lägg till ett barn", childName: "Barnets namn", chooseAvatar: "Välj en bild", chooseLevel: "Åldersnivå", chooseLang: "Språk", create: "Börja lära",
   salam: "Assalamu alaikum, {n}!", todayPath: "Dagens väg", todayD: "{a} av {b} klara", pathDone: "MashaAllah! Dagens väg är klar.", pathDays: "Klara dagar: {n}",
   explore: "Utforska", w_quran: "Koranen & arabiska", w_quran_d: "Bokstäver, läsning och suror", w_islam: "Islam", w_islam_d: "Ämnen, quiz och filmer", w_duas: "Duas & uppförande", w_duas_d: "Dagliga duas och goda vanor", w_words: "Språk", w_words_d: "Ord på engelska och svenska",
@@ -148,10 +148,10 @@ sv: {
 },
 ar: {
   reciter: "القارئ", download: "تحميل", teachStyle: "مرتّل، الأفضل للتعلّم",
-  shortS: "السور القصيرة", longS: "السور الأطول", transNote: "الترجمة الإنجليزية: {t}. الملخصات شرح مبسّط للأطفال.", playFrom: "شغّل من هنا", sectionLbl: "الآيات {a}–{b}",
+  shortS: "السور القصيرة", longS: "السور الأطول", juzS: "جزء عمّ (الجزء الثلاثون)", specS: "آيات مميزة", transNote: "الترجمة الإنجليزية: {t}. الملخصات شرح مبسّط للأطفال.", playFrom: "شغّل من هنا", sectionLbl: "الآيات {a}–{b}", verseLbl: "الآية {a}",
   learnFirst: "📖 تعلّم أولًا", didYouKnow: "هل تعلم؟", nowQuiz: "أحسنت! الآن اختبر ما تعلّمته.", startQuiz: "ابدأ الاختبار", autoPlay: "تشغيل تلقائي", prevS: "السابق", st_learnq: "تعلّم واختبر: {t}",
   shapes: "أشكال الحروف", shapes_d: "الدرس الثاني: كيف تتغيّر الحروف داخل الكلمات", f_alone: "منفصل", f_start: "أول الكلمة", f_mid: "وسط الكلمة", f_end: "آخر الكلمة", shapeQ: "ما هذا الحرف؟", shapeHelp: "معظم الحروف يتغيّر شكلها عند اتصالها بحروف أخرى. اضغط على الحرف لتسمعه.", noJoin: "لا يتصل بالحرف الذي بعده",
-  cat_day: "كل يوم", cat_home: "البيت والخروج", cat_clean: "الطهارة والصلاة", cat_manners: "الآداب",
+  cat_adhkar: "أذكار الصباح والمساء", morning: "الصباح", evening: "المساء", openListen: "افتح واستمع", tapCount: "اضغط كلما قلته", cat_day: "كل يوم", cat_home: "البيت والخروج", cat_clean: "الطهارة والصلاة", cat_manners: "الآداب",
   whoTitle: "من سيتعلّم؟", addChild: "أضف طفلًا", childName: "اسم الطفل", chooseAvatar: "اختر صورة", chooseLevel: "المستوى العمري", chooseLang: "اللغة", create: "ابدأ التعلّم",
   salam: "السلام عليكم يا {n}!", todayPath: "مسار اليوم", todayD: "{a} من {b} مكتملة", pathDone: "ما شاء الله! أكملت مسار اليوم.", pathDays: "الأيام المكتملة: {n}",
   explore: "استكشف", w_quran: "القرآن والعربية", w_quran_d: "الحروف والقراءة والسور", w_islam: "الإسلام", w_islam_d: "مواضيع واختبارات وفيديوهات", w_duas: "الأدعية والآداب", w_duas_d: "أدعية يومية وعادات طيبة", w_words: "اللغات", w_words_d: "كلمات بالإنجليزية والسويدية",

@@ -310,3 +310,5 @@ a.topic{text-decoration:none;color:var(--navy)}
 .recrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;font-weight:700;flex-wrap:wrap}.recrow select{max-width:100%}
 
 .dlbtn{text-decoration:none;white-space:nowrap;color:inherit}
+.dwhen{font-weight:700;font-size:14px;opacity:.85;margin:2px 0 6px}.counter{font-variant-numeric:tabular-nums;min-width:96px}
+.dua a.chip{text-decoration:none;color:inherit}
