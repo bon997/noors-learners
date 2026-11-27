@@ -567,15 +567,18 @@ function stopRecite(){ RC.run++; try{ if(RC.el){ RC.el.ontimeupdate=null; RC.el.
 function hz(n){ return S.hifz[n]=S.hifz[n]||{v:[],listened:false,repeated:false} }
 function surahStatus(s){ const h=S.hifz[s.n]; if(!h) return ['new',t('newS')]; if(h.done){ const days=(Date.now()-new Date(h.last||h.done))/864e5; return days>7?['review',t('review')]:['mem',t('memorized')] }
   return (h.v||[]).some(Boolean)||h.listened?['learn',t('learning')]:['new',t('newS')] }
-const RECITERS=[{id:'husary',name:'Mahmoud Khalil Al-Husary',ar:'محمود خليل الحصري',dir:'quran',packed:1},{id:'alafasy',name:'Mishary Alafasy',ar:'مشاري العفاسي',dir:'quran-alafasy',basm:'001001',packed:1},{id:'sudais',name:'Abdul Rahman Al-Sudais',ar:'عبد الرحمن السديس',dir:'quran-sudais',packed:1},{id:'muaiqly',name:'Maher Al-Muaiqly',ar:'ماهر المعيقلي',dir:'quran-muaiqly',basm:'001001',packed:1},{id:'minshawi',name:'Mohamed Siddiq Al-Minshawi',ar:'محمد صديق المنشاوي',dir:'quran-minshawi',basm:'001001',packed:1},{id:'shuraim',name:'Saud Al-Shuraim',ar:'سعود الشريم',dir:'quran-shuraim',basm:'001001',packed:1},{id:'afif',name:'Afif Mohammed Taj',ar:'عفيف محمد تاج',dir:'quran-afif',basm:'own',packed:1,only:[12,18,19,36,67],part:{36:'1–40',12:'1–57'}}];
+const RECITERS=[{id:'husary',name:'Mahmoud Khalil Al-Husary',ar:'محمود خليل الحصري',dir:'quran',packed:1},{id:'alafasy',name:'Mishary Alafasy',ar:'مشاري العفاسي',dir:'quran-alafasy',ext:'https://bon997.github.io/noors-quran-audio/quran-alafasy',basm:'001001',packed:1},{id:'sudais',name:'Abdul Rahman Al-Sudais',ar:'عبد الرحمن السديس',dir:'quran-sudais',ext:'https://bon997.github.io/noors-quran-audio/quran-sudais',packed:1},{id:'muaiqly',name:'Maher Al-Muaiqly',ar:'ماهر المعيقلي',dir:'quran-muaiqly',ext:'https://bon997.github.io/noors-quran-audio/quran-muaiqly',basm:'001001',packed:1},{id:'minshawi',name:'Mohamed Siddiq Al-Minshawi',ar:'محمد صديق المنشاوي',dir:'quran-minshawi',ext:'https://bon997.github.io/noors-quran-audio-2/quran-minshawi',basm:'001001',packed:1},{id:'shuraim',name:'Saud Al-Shuraim',ar:'سعود الشريم',dir:'quran-shuraim',ext:'https://bon997.github.io/noors-quran-audio-2/quran-shuraim',basm:'001001',packed:1},{id:'afif',name:'Afif Mohammed Taj',ar:'عفيف محمد تاج',dir:'quran-afif',basm:'own',packed:1,only:[12,18,19,36,67],part:{36:'1–40',12:'1–57'}}];
 const recFor=n=>{ const ss=(window.SURAHS||[]).find(x=>x.n===n); return RECITERS.filter(r=>(!r.only||r.only.includes(n))&&(!ss||!ss.recs||ss.recs.includes(r.id))); };
 const reciter=()=>RECITERS.find(r=>r.id===(S&&S.reciter))||RECITERS[0];
 const RIDX={};
-async function recIndex(R){ if(!R.packed) return null; if(!RIDX[R.id]){ try{ RIDX[R.id]=await (await fetch(`${R.dir}/index.json`)).json() }catch(_){ RIDX[R.id]={} } } return RIDX[R.id] }
+async function recIndex(R){ if(!R.packed) return null; if(!RIDX[R.id]){ let ix={}; try{ ix=await (await fetch(`${R.dir}/index.json`)).json() }catch(_){}
+    if(R.ext){ try{ const ex=await (await fetch(`${R.ext}/index.json`)).json(); for(const k in ex) if(!ix[k]) ix[k]=[`${R.ext}/${ex[k][0]}`,ex[k][1],ex[k][2]] }catch(_){} }
+    RIDX[R.id]=ix } return RIDX[R.id] }
+const segURL=(R,f)=>f.includes('/')?`${f}.mp4`:`${R.dir}/${f}.mp4`;
 function playAyah(code,rate){ return new Promise(async res=>{ try{ const el=RC.el||(RC.el=new Audio()); el.onended=null; clearInterval(RC.tick); let R=reciter(); if(R.only&&!R.only.includes(code==='001000'?RC.n:+code.slice(0,3))) R=RECITERS[0]; let k=code==='001000'&&R.basm?(R.basm==='own'?String(RC.n).padStart(3,'0')+'000':R.basm):code; el.playbackRate=rate||1; try{el.preservesPitch=true}catch(_){}
   let done=false; const f=(d)=>{ if(!done){done=true; clearInterval(RC.tick); res(d||el.duration||2)} }; el.onerror=()=>f(2);
   let ix=await recIndex(R), seg=ix&&ix[k]; if(!seg&&R!==RECITERS[0]){ R=RECITERS[0]; k=code; ix=await recIndex(R); seg=ix&&ix[k]; }
-  if(seg){ const url=`${R.dir}/${seg[0]}.mp4`, a=seg[1], b=seg[2]; RC.dur=b-a;
+  if(seg){ const url=segURL(R,seg[0]), a=seg[1], b=seg[2]; RC.dur=b-a;
     if(!el.src.endsWith(url)){ el.src=url; await new Promise(r=>{ if(el.readyState>=1) return r(); el.onloadedmetadata=()=>r(); setTimeout(r,4000) }) }
     el.currentTime=a; el.onended=()=>f(b-a); RC.tick=setInterval(()=>{ if(el.currentTime>=b-0.02){ el.pause(); f(b-a) } },30);
     el.playbackRate=rate||1; const p=el.play(); if(p&&p.catch) p.catch(()=>f(2)); return }
@@ -593,7 +596,7 @@ async function streamSurah(s,from,rate,mark,verses,bas,run){
     if(!segs[startFrom]){ if(R===RECITERS[0]) return true; R=RECITERS[0]; continue; }
     let last=startFrom; while(last+1<segs.length&&segs[last+1]) last++;
     const own=startFrom===0&&R.basm==='own'&&ix[`${pad}000`]; const t0=own?own[1]:segs[startFrom][1], tEnd=segs[last][2];
-    const url=`${R.dir}/${segs[startFrom][0]}.mp4`;
+    const url=segURL(R,segs[startFrom][0]);
     if(!el.src.endsWith(url)){ el.src=url; await new Promise(r=>{ if(el.readyState>=1) return r(); el.onloadedmetadata=()=>r(); setTimeout(r,5000) }); }
     if(run!==RC.run) return false;
     el.currentTime=t0; el.playbackRate=rate||1; try{el.preservesPitch=true}catch(_){}
@@ -642,7 +645,7 @@ function surahPage(n,startMode){
     stopRecite();
     const tabs=`<div class="tabs" role="tablist">${[['listen','listen2'],['repeat','repeat2'],['memo','memorize']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k}" data-m="${k}">${esc(t(l))}</button>`).join('')}</div>`;
     const opts=`<div class="row" style="margin:6px 0 12px"><button class="small" id="tTr" aria-pressed="${showTr}">${esc(t('showTr'))}</button>${S.lang!=='ar'?`<button class="small" id="tMe" aria-pressed="${showMean}">${esc(t('showMean'))}</button>`:''}<button class="small" id="tRate" aria-pressed="${rate<1}">🐢 ${esc(rate<1?t('slow'):t('normal'))}</button></div>
-    <div class="recrow"><label for="recSel">🎙️ ${esc(t('reciter'))}</label><select id="recSel" class="chip">${recFor(n).map(r=>`<option value="${r.id}"${r.id===(recFor(n).includes(reciter())?reciter():RECITERS[0]).id?' selected':''}>${esc(S.lang==='ar'?r.ar:r.name)}${r.part&&r.part[n]?' ('+r.part[n]+')':''}${r.id==='husary'?' · '+esc(t('teachStyle')):''}</option>`).join('')}</select>${(()=>{ const dR=recFor(n).includes(reciter())?reciter():RECITERS[0]; const part=dR.part&&dR.part[n]?' ('+dR.part[n]+')':''; return `<a class="chip dlbtn" href="${dR.dir}/${s.file||String(n).padStart(3,'0')}.mp4" download="Surah ${esc(s.en)} - ${esc(dR.name)}${part}.m4a">⬇ ${esc(t('download'))}</a>` })()}</div>`;
+    <div class="recrow"><label for="recSel">🎙️ ${esc(t('reciter'))}</label><select id="recSel" class="chip">${recFor(n).map(r=>`<option value="${r.id}"${r.id===(recFor(n).includes(reciter())?reciter():RECITERS[0]).id?' selected':''}>${esc(S.lang==='ar'?r.ar:r.name)}${r.part&&r.part[n]?' ('+r.part[n]+')':''}${r.id==='husary'?' · '+esc(t('teachStyle')):''}</option>`).join('')}</select>${(()=>{ const dR=recFor(n).includes(reciter())?reciter():RECITERS[0]; const part=dR.part&&dR.part[n]?' ('+dR.part[n]+')':''; return `<a class="chip dlbtn" href="${s.grp==='quran'&&dR.ext&&dR.id!=='husary'?dR.ext:dR.dir}/${s.file||String(n).padStart(3,'0')}.mp4" download="Surah ${esc(s.en)} - ${esc(dR.name)}${part}.m4a">⬇ ${esc(t('download'))}</a>` })()}</div>`;
     let ctrl='';
     if(mode==='listen') ctrl=`<div class="row" style="margin-bottom:10px"><button class="big mint" id="playAll">${esc(t('playSurah'))}</button></div><p class="hint2">${esc(t('tapVerse'))}</p>`;
     if(mode==='repeat') ctrl=`<div class="row" style="margin-bottom:10px"><span style="font-weight:700">${esc(t('repeatTimes'))}:</span>${[1,3,5].map(r=>`<button class="small" data-r="${r}" aria-pressed="${reps===r}">${r}×</button>`).join('')}<button class="big mint" id="goRep">${esc(t('startRepeat'))}</button></div><div class="turn" id="turn"><b>${esc(t('yourTurn'))}</b><span class="tbar"><i id="tbar"></i></span></div>`;
