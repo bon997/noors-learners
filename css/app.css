@@ -308,3 +308,5 @@ a.topic{text-decoration:none;color:var(--navy)}
 .secard small{color:var(--mintd);font-weight:700}
 
 .recrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;font-weight:700;flex-wrap:wrap}.recrow select{max-width:100%}
+
+.dlbtn{text-decoration:none;white-space:nowrap;color:inherit}
