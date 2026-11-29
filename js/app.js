@@ -26,7 +26,7 @@ function doneAct(key){ if(!S) return; if(S.today.d!==today()) S.today={d:today()
 function streak(){const set=new Set(S.days);let n=0;const d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(set.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toISOString().slice(0,10)){d.setDate(d.getDate()-1)}else break}return n}
 const getStars=(lv,key)=>((S.stars[lv]||{})[key])||0;
 function setStars(lv,key,n){S.stars[lv]=S.stars[lv]||{}; if(n>(S.stars[lv][key]||0)){S.stars[lv][key]=n} save()}
-const totalStars=()=>Object.values(S.stars).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)+(window.SURAHS||[]).reduce((a,s)=>a+surahStars(s.n),0)+Object.values(S.duas||{}).reduce((a,d)=>a+(d.known?1:0),0)+Object.values(S.stories||{}).reduce((a,b)=>a+b,0)+Object.values(S.sahaba||{}).reduce((a,b)=>a+b,0);
+const totalStars=()=>Object.values(S.stars).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)+(window.SURAHS||[]).reduce((a,s)=>a+surahStars(s.n),0)+Object.values(S.duas||{}).reduce((a,d)=>a+(d.known?1:0),0)+Object.values(S.stories||{}).reduce((a,b)=>a+b,0)+Object.values(S.sahaba||{}).reduce((a,b)=>a+b,0)+Object.keys((S.adab||{}).ok||{}).length;
 function surahStars(n){const h=S.hifz[n]; if(!h) return 0; return h.done?3:h.repeated?2:h.listened?1:0}
 
 /* ---------- languages ---------- */
@@ -700,7 +700,7 @@ function duaPage(focus){
     <div class="dsrc">${esc(t('source'))}: ${esc(d.src)}</div>
     <div class="row" style="margin-top:10px;justify-content:flex-start">${d.link?`<a class="chip small" href="#${d.link}">▶ ${esc(t('openListen'))}</a>`:''}${d.times>1?(()=>{ const n=x.c&&x.c.d===td?x.c.n:0; return `<button class="small counter" data-count="${d.id}" aria-label="${esc(t('tapCount'))}">👆 ${n} / ${d.times}</button>` })():''}<button class="small" data-say="${d.id}" aria-pressed="${said}">${esc(said?t('saidToday'):t('sayToday'))}</button><button class="small" data-know="${d.id}" aria-pressed="${!!x.known}">${esc(x.known?t('knowItOn'):t('knowIt'))}</button>
     <span class="small2" style="margin:0">${(x.days||[]).length?esc(t('daysSaid').replace('{n}',(x.days||[]).length)):''}</span></div></div>`};
-  app.innerHTML=topBar(t('duas'),'home')+`<a class="panel ttile" href="#tasbih"><span class="dic">📿</span><span><b>${esc(t('tasbih'))}</b><br><small>${esc(t('tasbihSub'))}</small></span><span class="tarrow">›</span></a><p class="hint2" style="margin:0 4px 12px">${esc(t('duaNote'))}</p>`+['adhkar','day','home','clean','manners'].map(c=>`<h2 class="sec">${esc(t('cat_'+c))}</h2>`+DUA.filter(d=>d.cat===c).map(card).join('')).join('');
+  app.innerHTML=topBar(t('duas'),'home')+`<a class="panel ttile" href="#tasbih"><span class="dic">📿</span><span><b>${esc(t('tasbih'))}</b><br><small>${esc(t('tasbihSub'))}</small></span><span class="tarrow">›</span></a><a class="panel ttile" href="#manners"><span class="dic">🌷</span><span><b>${esc(t('manners'))}</b><br><small>${esc(t('mannersSub'))}</small></span><span class="tarrow">›</span></a><p class="hint2" style="margin:0 4px 12px">${esc(t('duaNote'))}</p>`+['adhkar','day','home','clean','manners'].map(c=>`<h2 class="sec">${esc(t('cat_'+c))}</h2>`+DUA.filter(d=>d.cat===c).map(card).join('')).join('');
   wire();
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{ const x=S.duas[b.dataset.say]=S.duas[b.dataset.say]||{days:[]}; x.days=x.days||[]; if(!x.days.includes(td)){ x.days.push(td); x.days=x.days.slice(-400); markToday(); doneAct('dua'); unlock(); sfxRight(); confetti(10) } save(); duaPage(focus); });
   app.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{ const id=b.dataset.count, d=DUA.find(z=>z.id===id); const x=S.duas[id]=S.duas[id]||{days:[]}; x.days=x.days||[]; if(!x.c||x.c.d!==td) x.c={d:td,n:0}; if(x.c.n>=d.times) return; x.c.n++; b.textContent=`👆 ${x.c.n} / ${d.times}`; try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
@@ -827,6 +827,45 @@ function storyPage(kn,id,k){
       else { b.classList.add('wrong'); b.disabled=true; sfxWrong(); miss=true } });
   };
   show();
+}
+
+/* ---------- Good manners: hadith, tips, "What would you do?" and a daily good-deeds list ---------- */
+const ADB=window.ADAB||[];
+function adabState(){ const td=today(); const A=S.adab=S.adab||{ok:{},day:{d:td,ids:[]},total:0}; if(!A.day||A.day.d!==td) A.day={d:td,ids:[]}; return A }
+function mannersList(){
+  stopVoice(); const A=adabState(), L=LI[S.lang]||1;
+  app.innerHTML=topBar('🌷 '+t('manners'),'duas')+`<div class="panel adeeds"><span class="semoji" style="font-size:40px;margin:0">🌷</span><div><b>${esc(t('deedsToday'))}: <span class="anum">${A.day.ids.length}</span> / ${ADB.length}</b><br><small>${esc(t('deedsHint'))}</small></div></div>
+  <div class="slist">${ADB.map(a=>`<a class="panel scard${A.day.ids.includes(a.id)?' did':''}" href="#manner-${a.id}"><span class="sic">${a.icon}</span><span class="stx"><b>${esc(a.name[L-1])}</b><span class="abadge">${A.ok[a.id]?'⭐':''}${A.day.ids.includes(a.id)?' ✅':''}</span></span></a>`).join('')}</div>`;
+  wire();
+}
+function mannerPage(id){
+  stopVoice(); const k=ADB.findIndex(x=>x.id===id); if(k<0) return mannersList();
+  const a=ADB[k], A=adabState(), L=S.lang, li=(LI[L]||1)-1, rtl=L==='ar'?' dir="rtl"':'';
+  const order=shuffle([0,1,2]), corr=order.indexOf(0);
+  const did=A.day.ids.includes(id), prev=ADB[k-1], next=ADB[k+1];
+  const extra=a.sur&&SUR.find(x=>x.n===a.sur)?`<a class="chip small" href="#surah-${a.sur}">📖 ${a.sur}. ${esc(S.lang==='ar'?SUR.find(x=>x.n===a.sur).ar:SUR.find(x=>x.n===a.sur).en)}</a>`:a.dua?`<a class="chip small" href="#dua-${a.dua}">🤲 ${esc(t('duas'))}</a>`:'';
+  app.innerHTML=topBar(a.icon+' '+a.name[li],'manners')+`<div class="panel">
+    <div class="semoji" style="text-align:center">${a.icon}</div>
+    <div class="evid"><div class="dar">${a.ev.ar}</div><p class="vmean" id="aev"${rtl}>${L==='ar'?'':esc(a.ev.m[li])}</p><div class="dsrc">${esc(t('source'))}: ${esc(a.ev.src)}</div></div>
+    <h2 class="sec">✨ ${esc(t('howTo'))}</h2>
+    <ul class="atips"${rtl}>${a.tips.map((x,i)=>`<li id="at${i}">${esc(x[li])}</li>`).join('')}</ul>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="small" id="aread">🔊</button>${extra}</div></div>
+    <div class="panel"><h2 class="sec" style="margin-top:0">🤔 ${esc(t('whatDo'))}</h2><p class="stext"${rtl}>${esc(a.q[0][li])}</p>
+    <div class="opts">${order.map((o,j)=>`<button class="opt" data-j="${j}"><span class="let">${t('letters')[j]}</span><span>${esc(a.q[1][o][li])}</span></button>`).join('')}</div><div id="afb"></div></div>
+    <div class="panel" style="text-align:center"><button class="big${did?' mint':''}" id="adid">${did?'✅ '+esc(t('didIt')):'🌷 '+esc(t('iDid'))}</button></div>
+    <div class="row" style="justify-content:space-between;margin:6px 2px 20px">${prev?`<a class="chip small" href="#manner-${prev.id}">◀ ${prev.icon} ${esc(prev.name[li])}</a>`:'<span></span>'}${next?`<a class="chip small" href="#manner-${next.id}">${next.icon} ${esc(next.name[li])} ▶</a>`:''}</div>`;
+  wire();
+  const lc=L==='ar'?'ar':L==='sv'?'sv-SE':'en-US';
+  $('#aread').onclick=async()=>{ unlock(); stopVoice(); const my=seq; const parts=[[$('#aev'),a.ev.m[li]],...a.tips.map((x,i)=>[$('#at'+i),x[li]])];
+    for(const [el,tx] of parts){ if(my!==seq) return; el.classList.add('reading'); await speak(tx.replace(/ﷺ/g,t('saw')),lc); el.classList.remove('reading') } };
+  let miss=false;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ unlock(); const j=+b.dataset.j;
+    if(j===corr){ b.classList.add('right'); sfxRight(); app.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      if(!miss&&!A.ok[id]){ A.ok[id]=1; save(); confetti(10) } $('#afb').innerHTML=`<p class="stext" style="text-align:center">${miss?'👍':'⭐'} ${esc(t('wellDone'))}</p>`; }
+    else { b.classList.add('wrong'); b.disabled=true; sfxWrong(); miss=true } });
+  $('#adid').onclick=()=>{ unlock(); const i=A.day.ids.indexOf(id);
+    if(i<0){ A.day.ids.push(id); A.total=(A.total||0)+1; markToday(); doneAct('dua'); sfxRight(); confetti(14) } else { A.day.ids.splice(i,1); A.total=Math.max(0,(A.total||1)-1) }
+    save(); const on=i<0, btn=$('#adid'); btn.classList.toggle('mint',on); btn.textContent=on?'✅ '+t('didIt'):'🌷 '+t('iDid') };
 }
 
 /* ---------- "What is this?" videos and word game (English and Swedish) ---------- */
@@ -987,6 +1026,8 @@ function route(){
   else if(h==='stories') storiesList('story');
   else if(h==='sahaba') storiesList('sahabi');
   else if((m=h.match(/^(story|sahabi)-([a-z]+)(?:-(-?\d+))?$/))) storyPage(m[1],m[2],m[3]);
+  else if(h==='manners') mannersList();
+  else if((m=h.match(/^manner-([a-z]+)$/))) mannerPage(m[1]);
   else if(h==='tasbih'||h.startsWith('tasbih-')) tasbihPage(h.split('-')[1]);
   else if((m=h.match(/^dua-([a-z]+)$/))) duaPage(m[1]);
   else if((m=h.match(/^ep-(\d+)$/))&&WD[+m[1]-1]&&!(P.parent.hidden||[]).includes(+m[1]-1)) episode(+m[1]-1);

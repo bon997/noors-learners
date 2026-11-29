@@ -343,3 +343,10 @@ a.topic{text-decoration:none;color:var(--navy)}
 .sdots{display:flex;justify-content:center;gap:6px}.sdots span{width:12px;height:12px;border-radius:50%;background:#ddd;border:2px solid var(--navy)}.sdots span.on{background:var(--sun)}.sdots span.ok{background:var(--green)}
 .slesson{margin-bottom:12px}.slinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.slinks .chip{text-decoration:none}
 .spage a.chip,.slesson a.chip,#sq a.chip{text-decoration:none}
+
+.adeeds{display:flex;align-items:center;gap:12px;margin-bottom:12px}.adeeds .anum{font-size:1.2em}
+.scard.did{background:#E6F8EF}.abadge{min-height:22px;font-size:18px}
+.evid{background:#FFF8E1;border:3px dashed var(--navy);border-radius:18px;padding:12px;margin:6px 0 4px;text-align:center}.evid .dar{font-size:clamp(22px,5vw,28px);line-height:1.9}
+.atips{margin:4px 0 12px;padding-inline-start:22px;font-size:clamp(17px,4vw,21px);line-height:1.5;font-weight:600}.atips li{margin:6px 0}.atips li.reading,.vmean.reading{outline:3px dashed currentColor;outline-offset:4px;border-radius:8px}
+.evid .dar{text-align:center}
+.panel a.chip,.row a.chip{text-decoration:none}
