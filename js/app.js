@@ -1000,7 +1000,7 @@ function wireBackup(){
   $('#bkGo').onclick=async()=>{ let d; try{ d=await bkUnpack($('#bkTxt').value) }catch(e){ return msg('✗ '+t('bk_bad'),0) }
     const names=d.order.map(id=>(d.profiles[id].avatar||'')+' '+(d.profiles[id].name||'')).join(', ');
     const dl=document.createElement('div'); dl.className='dialog';
-    dl.innerHTML=`<div class="panel" role="dialog" aria-modal="true"><h3>${esc(t('bk_confirm'))}</h3><p>${esc(names)}</p><div class="row" style="margin-top:14px"><button class="small" id="no">${esc(t('cancel'))}</button><button class="small" id="yes" style="background:#8FE3C8">${esc(t('yes'))}</button></div></div>`;
+    dl.innerHTML=`<div class="panel" role="dialog" aria-modal="true"><h3>${esc(t('bk_confirm'))}</h3><p>${esc(names)}</p><div class="row" style="margin-top:14px"><button class="small" id="no">${esc(t('cancel'))}</button><button class="small" id="yes" style="background:#8FE3C8">♻️ ${esc(t('bk_yes'))}</button></div></div>`;
     document.body.appendChild(dl); dl.querySelector('#no').onclick=()=>dl.remove();
     dl.querySelector('#yes').onclick=async()=>{ try{ localStorage.setItem(KEY2+'.beforeRestore',JSON.stringify(P)) }catch(_){}
       const keepParent=P.parent; P=d; P.parent=Object.assign({},keepParent,d.parent||{}); P.usage=P.usage||{}; if(!P.profiles[P.cur]) P.cur=P.order[0];
