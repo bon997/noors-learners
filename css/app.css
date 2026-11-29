@@ -350,3 +350,44 @@ a.topic{text-decoration:none;color:var(--navy)}
 .atips{margin:4px 0 12px;padding-inline-start:22px;font-size:clamp(17px,4vw,21px);line-height:1.5;font-weight:600}.atips li{margin:6px 0}.atips li.reading,.vmean.reading{outline:3px dashed currentColor;outline-offset:4px;border-radius:8px}
 .evid .dar{text-align:center}
 .panel a.chip,.row a.chip{text-decoration:none}
+
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+.fcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;text-align:center;font-weight:700}
+.fthumb{position:relative;display:grid;place-items:center;aspect-ratio:16/10;border:4px solid var(--navy);border-radius:18px;box-shadow:0 5px 0 var(--navy);font-size:52px;overflow:hidden}
+.fthumb i{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:18px;background:#fff;border:2px solid var(--navy);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.film{background:#0E1B3D;border:5px solid var(--navy);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--navy)}
+.film:fullscreen{display:flex;flex-direction:column;border-radius:0}.film:fullscreen .fstage{flex:1;aspect-ratio:auto}
+.fstage{position:relative;aspect-ratio:4/5;max-height:70vh;width:100%;overflow:hidden;cursor:pointer;transition:background 1s}
+@media (min-aspect-ratio:1/1){.fstage{aspect-ratio:16/9}}
+.fx-day{background:linear-gradient(#FFE9A8,#FFF7DF)}.fx-sky{background:linear-gradient(#62BFFB,#D3F1FD)}
+.fx-night{background:radial-gradient(circle at 70% 20%,#3B4C8A,#0E1B3D 70%)}.fx-fire{background:radial-gradient(circle at 50% 80%,#FFB74D,#C2410C 75%)}
+.fx-sea{background:linear-gradient(#7DD3FC,#0E7490)}.fx-desert{background:linear-gradient(#FFD7A0,#F4B860)}.fx-garden{background:linear-gradient(#BDEBFF,#E8FFF1)}
+.fparts span{position:absolute;font-size:22px;opacity:.7;animation:ftw 3.5s ease-in-out infinite;pointer-events:none}
+.fx-night .fparts span{color:#FFE27A}.fx-sea .fparts span{color:#fff;animation:fbub 5s linear infinite}.fx-fire .fparts span{color:#FFE082;animation:fbub 2.5s linear infinite}
+.fx-sky .fparts span{color:#fff;font-size:44px;animation:fdrift 12s linear infinite}.fx-garden .fparts span{color:#F48FB1;animation:ffall 7s linear infinite}.fx-desert .fparts span{color:#B7791F}.fx-day .fparts span{color:#F7A93B}
+@keyframes ftw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.2)}}
+@keyframes fbub{from{transform:translateY(40px);opacity:0}30%{opacity:.8}to{transform:translateY(-220px);opacity:0}}
+@keyframes ffall{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(260px) rotate(200deg);opacity:0}}
+@keyframes fdrift{from{transform:translateX(-60px)}to{transform:translateX(120px)}}
+.fwave{position:absolute;left:-10%;right:-10%;bottom:-6%;height:34%;background:#0369A1;border-radius:45% 55% 0 0;animation:fwv 4s ease-in-out infinite}.fwave.w2{background:#0284C7;height:26%;opacity:.85;animation-duration:3s;animation-direction:reverse}
+@keyframes fwv{0%,100%{transform:translateX(-4%) rotate(-1deg)}50%{transform:translateX(4%) rotate(1deg)}}
+.fdune{position:absolute;left:-20%;right:-20%;bottom:-12%;height:38%;background:#E0A040;border-radius:50% 50% 0 0}
+.fgrass{position:absolute;left:0;right:0;bottom:0;height:24%;background:#33C49B;border-radius:40% 40% 0 0/30% 30% 0 0}
+.fhero{position:absolute;left:50%;top:40%;font-size:min(34vw,170px);line-height:1;transform:translate(-50%,-50%);animation:fin .8s cubic-bezier(.2,1.4,.4,1) both,fbob 3s ease-in-out .8s infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.fhero.h-sea{animation:fin .8s both,frock 2.6s ease-in-out .8s infinite}.fhero.h-fire{animation:fin .8s both,fflick .35s ease-in-out .8s infinite alternate}
+.fhero.h-night{animation:fin .8s both,fglow 2.4s ease-in-out .8s infinite}.fhero.h-desert{animation:fin .8s both,fwalk 5s ease-in-out .8s infinite}.fhero.h-sky{animation:fin .8s both,ffloat 4s ease-in-out .8s infinite}
+@keyframes fin{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes fbob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-56%)}}
+@keyframes frock{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-44%) rotate(6deg)}}
+@keyframes fflick{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-52%) scale(1.08)}}
+@keyframes fglow{0%,100%{transform:translate(-50%,-50%);filter:drop-shadow(0 0 6px #FFE27A)}50%{transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 0 28px #FFE27A)}}
+@keyframes fwalk{0%,100%{transform:translate(-70%,-50%)}50%{transform:translate(-30%,-53%)}}
+@keyframes ffloat{0%,100%{transform:translate(-60%,-52%)}50%{transform:translate(-40%,-46%)}}
+.fbadge{position:absolute;top:10px;left:10px;font-size:30px;background:#fff;border:3px solid var(--navy);border-radius:50%;width:50px;height:50px;display:grid;place-items:center}
+.fcap{position:absolute;left:10px;right:10px;bottom:12px;background:rgba(255,255,255,.93);border:3px solid var(--navy);border-radius:18px;padding:10px 14px;font-weight:700;font-size:clamp(16px,3.9vw,22px);line-height:1.45;color:var(--navy);text-align:center;animation:fcap .6s ease both}
+.fcap small{display:block;font-size:.7em;opacity:.7}
+@keyframes fcap{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.fbar{height:8px;background:#26345F}.fbar span{display:block;height:100%;width:0;background:var(--sun);transition:width .6s}
+.fctl{display:flex;justify-content:center;align-items:center;gap:12px;padding:10px;background:#0E1B3D}
+@media (prefers-reduced-motion:reduce){.fhero,.fparts span,.fwave{animation:none!important}}
+.fctl button{display:grid;place-items:center}

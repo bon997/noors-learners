@@ -207,7 +207,7 @@ function worldQuran(){
 
 /* ---------- topic list ---------- */
 function topics(){
-  app.innerHTML=topBar(t('choose'),'home')+`<a class="panel ttile" href="#stories"><span class="dic">📜</span><span><b>${esc(t('stories'))}</b><br><small>${esc(t('storiesSub'))}</small></span><span class="tarrow">›</span></a><a class="panel ttile" href="#sahaba"><span class="dic">🌟</span><span><b>${esc(t('sahaba'))}</b><br><small>${esc(t('sahabaSub'))}</small></span><span class="tarrow">›</span></a><p style="margin:0 4px 12px;font-weight:600">${esc(t('lv_'+S.level))} · ${esc(t('lv_'+S.level+'_d'))}</p>
+  app.innerHTML=topBar(t('choose'),'home')+`<a class="panel ttile" href="#videos"><span class="dic">🎬</span><span><b>${esc(t('videos'))}</b><br><small>${esc(t('videosSub'))}</small></span><span class="tarrow">›</span></a><a class="panel ttile" href="#stories"><span class="dic">📜</span><span><b>${esc(t('stories'))}</b><br><small>${esc(t('storiesSub'))}</small></span><span class="tarrow">›</span></a><a class="panel ttile" href="#sahaba"><span class="dic">🌟</span><span><b>${esc(t('sahaba'))}</b><br><small>${esc(t('sahabaSub'))}</small></span><span class="tarrow">›</span></a><p style="margin:0 4px 12px;font-weight:600">${esc(t('lv_'+S.level))} · ${esc(t('lv_'+S.level+'_d'))}</p>
   <div class="topics">${EN.map((e,i)=>`<a class="topic" href="#topic-${i+1}"><span class="pic">${scene(e.scenes[0])}</span><span class="tx"><b>${esc(Q(i).title)}</b>${starRow(getStars(S.level,'t'+i))}</span></a>`).join('')}</div>`;
   wire();
 }
@@ -795,7 +795,7 @@ function storyPage(kn,id,k){
       <p class="stext" id="stext"${L==='ar'?' dir="rtl"':''}>${esc(pg[li])}</p>
       <div class="row" style="justify-content:center;margin-top:14px">
         <a class="small chip" href="#${kn}-${id}-${k-1}" ${k===0?'style="visibility:hidden"':''}>◀ ${esc(t('prevS'))}</a>
-        <button class="small" id="sread">🔊</button>
+        <button class="small" id="sread">🔊</button>${k===0?`<a class="small chip" href="#film-${kn}-${id}" aria-label="${esc(t('videos'))}">🎬</a>`:''}
         <a class="big mint" href="#${kn}-${id}-${k+1}" style="text-decoration:none">${esc(k<N-1?t('next'):t('lessonT'))} ▶</a></div></div>`;
     wire();
     const rd=()=>{ const el=$('#stext'); el.classList.add('reading'); speak(pg[li].replace(/ﷺ/g,t('saw')),L==='ar'?'ar':L==='sv'?'sv-SE':'en-US').then(()=>el&&el.classList.remove('reading')) };
@@ -866,6 +866,57 @@ function mannerPage(id){
   $('#adid').onclick=()=>{ unlock(); const i=A.day.ids.indexOf(id);
     if(i<0){ A.day.ids.push(id); A.total=(A.total||0)+1; markToday(); doneAct('dua'); sfxRight(); confetti(14) } else { A.day.ids.splice(i,1); A.total=Math.max(0,(A.total||1)-1) }
     save(); const on=i<0, btn=$('#adid'); btn.classList.toggle('mint',on); btn.textContent=on?'✅ '+t('didIt'):'🌷 '+t('iDid') };
+}
+
+/* ---------- Story cartoons: animated scenes, subtitles and narration in the child's language (no video files) ---------- */
+const FX={sea:'🌊🐋⛵🧺🐟',night:'⭐✨🌙🕋🌟☝️🌍',fire:'🔥💥',desert:'🏜️🐪🏃‍♀️⛰️🐏🏛️🐍🪄🗿🪓⚖️🛡️🏳️',garden:'💧🌱🌿🌾🌳🌸🌹🐾🐱🥛🐜🪣',sky:'☁️🌪️🕊️🐦🌬️👼📢👣'};
+const fxFor=e=>{ for(const k in FX) if(FX[k].includes(e)) return k; return 'day' };
+const PART={sea:'○',night:'✦',fire:'•',desert:'·',garden:'❀',sky:'☁',day:'✧'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let wakeL=null;
+const IC={play:'<svg viewBox="0 0 24 24" width="26" height="26"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="5" width="3" height="14" fill="currentColor"/><path d="M20 5v14L8 12z" fill="currentColor"/></svg>',next:'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="17" y="5" width="3" height="14" fill="currentColor"/><path d="M4 5v14l12-7z" fill="currentColor"/></svg>',
+  full:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'};
+function filmsList(){
+  stopVoice(); const W=S.films||{};
+  const sec=kn=>{ const K=KINDS[kn]; return `<h2 class="sec">${K.icon} ${esc(t(K.title))}</h2><div class="flist">${K.data().map(s=>`<a class="fcard" href="#film-${kn}-${s.id}"><span class="fthumb fx-${fxFor(s.pages[0][0])}"><span>${s.icon}</span><i>▶</i></span><b>${esc(s.name[S.lang]||s.name.en)}${W[kn+'-'+s.id]?' ✅':''}</b></a>`).join('')}</div>` };
+  app.innerHTML=topBar('🎬 '+t('videos'),'quizzes')+`<p class="hint2" style="margin:0 4px 12px">${esc(t('videosNote'))}</p>`+sec('story')+sec('sahabi');
+  wire();
+}
+function filmPage(kn,id){
+  stopVoice(); const K=KINDS[kn], s=K.data().find(x=>x.id===id); if(!s) return filmsList();
+  const L=S.lang, li=(LI[L]||1)-1, nm=s.name[L]||s.name.en, N=s.pages.length, rtl=L==='ar'?' dir="rtl"':'';
+  const lc=L==='ar'?'ar':L==='sv'?'sv-SE':'en-US';
+  // cards: 0 title, 1..N pages, N+1 lesson
+  const card=i=> i===0?{e:s.icon,tx:nm,sub:t('presents')} : i<=N?{e:s.pages[i-1][0],tx:s.pages[i-1][li+1]} : {e:'💡',tx:(s.lesson[L]||s.lesson.en),sub:t('lessonT')};
+  app.innerHTML=topBar('🎬 '+nm,'videos')+`<div class="film" id="film"><div class="fstage" id="fst"></div>
+    <div class="fbar"><span id="fprog"></span></div>
+    <div class="fctl" dir="ltr"><button class="small" id="fpv" aria-label="back">${IC.prev}</button><button class="big mint" id="fpl" aria-label="play">${IC.pause}</button><button class="small" id="fnx" aria-label="next">${IC.next}</button><button class="small" id="ffs" aria-label="fullscreen">${IC.full}</button></div></div>
+    <div class="row" style="justify-content:center;margin:12px 0 20px"><a class="big" href="#${kn}-${id}-${N}" style="text-decoration:none;color:inherit">❓ ${esc(t('startQuiz'))}</a><a class="chip small" href="#${kn}-${id}">📖 ${esc(t(K.title))}</a></div>`;
+  wire();
+  const st=$('#fst'), seq0=seq; let i=0, tok=0, playing=true;
+  const draw=()=>{ const c=card(i), fx=i===N+1?'night':fxFor(c.e);
+    st.className='fstage fx-'+fx;
+    st.innerHTML=`<div class="fparts">${Array.from({length:14},(_,k)=>`<span style="left:${(k*37)%100}%;top:${(k*53)%90}%;animation-delay:${(k%7)*.6}s">${PART[fx]}</span>`).join('')}</div>
+      ${fx==='sea'?'<div class="fwave"></div><div class="fwave w2"></div>':fx==='desert'?'<div class="fdune"></div>':fx==='garden'?'<div class="fgrass"></div>':''}
+      <div class="fhero h-${fx}">${c.e}</div>${i>0&&i<=N?`<div class="fbadge">${s.icon}</div>`:''}
+      <div class="fcap"${rtl}>${c.sub?`<small>${esc(c.sub)}</small>`:''}<span>${esc(c.tx)}</span></div>`;
+    $('#fprog').style.width=(100*i/(N+1))+'%'; $('#fpl').innerHTML=playing?IC.pause:IC.play;
+  };
+  const narrate=async c=>{ const txt=(c.sub&&i===0?c.tx:c.tx).replace(/ﷺ/g,t('saw'));
+    if(S.voice) await speak(txt,lc); else await sleep(Math.max(3500,txt.length*65)); };
+  const alive=my=>my===tok&&seq===seq0;
+  const run=async()=>{ const my=++tok;
+    try{ if(navigator.wakeLock&&!wakeL) wakeL=await navigator.wakeLock.request('screen') }catch(_){}
+    while(alive(my)){ draw(); if(!playing) return; await sleep(500); if(!alive(my)) return; await narrate(card(i)); if(!alive(my)) return; await sleep(900); if(!alive(my)) return;
+      if(i>=N+1){ playing=false; S.films=S.films||{}; S.films[kn+'-'+id]=1; markToday(); save(); draw(); confetti(16); try{wakeL&&wakeL.release()}catch(_){} wakeL=null; return }
+      i++; } };
+  const jump=d=>{ tok++; try{speechSynthesis.cancel()}catch(_){} i=Math.max(0,Math.min(N+1,i+d)); if(playing) run(); else draw() };
+  $('#fpv').onclick=()=>{ unlock(); jump(-1) }; $('#fnx').onclick=()=>{ unlock(); jump(1) };
+  $('#fpl').onclick=()=>{ unlock(); if(playing){ playing=false; tok++; try{speechSynthesis.cancel()}catch(_){} draw() } else { playing=true; if(i>=N+1) i=0; run() } };
+  $('#ffs').onclick=()=>{ const f=$('#film'); try{ document.fullscreenElement?document.exitFullscreen():(f.requestFullscreen||f.webkitRequestFullscreen).call(f) }catch(_){} };
+  st.onclick=()=>$('#fpl').click();
+  unlock(); run();
 }
 
 /* ---------- "What is this?" videos and word game (English and Swedish) ---------- */
@@ -1027,6 +1078,8 @@ function route(){
   else if(h==='sahaba') storiesList('sahabi');
   else if((m=h.match(/^(story|sahabi)-([a-z]+)(?:-(-?\d+))?$/))) storyPage(m[1],m[2],m[3]);
   else if(h==='manners') mannersList();
+  else if(h==='videos') filmsList();
+  else if((m=h.match(/^film-(story|sahabi)-([a-z]+)$/))) filmPage(m[1],m[2]);
   else if((m=h.match(/^manner-([a-z]+)$/))) mannerPage(m[1]);
   else if(h==='tasbih'||h.startsWith('tasbih-')) tasbihPage(h.split('-')[1]);
   else if((m=h.match(/^dua-([a-z]+)$/))) duaPage(m[1]);
