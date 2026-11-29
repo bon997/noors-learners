@@ -700,13 +700,76 @@ function duaPage(focus){
     <div class="dsrc">${esc(t('source'))}: ${esc(d.src)}</div>
     <div class="row" style="margin-top:10px;justify-content:flex-start">${d.link?`<a class="chip small" href="#${d.link}">▶ ${esc(t('openListen'))}</a>`:''}${d.times>1?(()=>{ const n=x.c&&x.c.d===td?x.c.n:0; return `<button class="small counter" data-count="${d.id}" aria-label="${esc(t('tapCount'))}">👆 ${n} / ${d.times}</button>` })():''}<button class="small" data-say="${d.id}" aria-pressed="${said}">${esc(said?t('saidToday'):t('sayToday'))}</button><button class="small" data-know="${d.id}" aria-pressed="${!!x.known}">${esc(x.known?t('knowItOn'):t('knowIt'))}</button>
     <span class="small2" style="margin:0">${(x.days||[]).length?esc(t('daysSaid').replace('{n}',(x.days||[]).length)):''}</span></div></div>`};
-  app.innerHTML=topBar(t('duas'),'home')+`<p class="hint2" style="margin:0 4px 12px">${esc(t('duaNote'))}</p>`+['adhkar','day','home','clean','manners'].map(c=>`<h2 class="sec">${esc(t('cat_'+c))}</h2>`+DUA.filter(d=>d.cat===c).map(card).join('')).join('');
+  app.innerHTML=topBar(t('duas'),'home')+`<a class="panel ttile" href="#tasbih"><span class="dic">📿</span><span><b>${esc(t('tasbih'))}</b><br><small>${esc(t('tasbihSub'))}</small></span><span class="tarrow">›</span></a><p class="hint2" style="margin:0 4px 12px">${esc(t('duaNote'))}</p>`+['adhkar','day','home','clean','manners'].map(c=>`<h2 class="sec">${esc(t('cat_'+c))}</h2>`+DUA.filter(d=>d.cat===c).map(card).join('')).join('');
   wire();
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{ const x=S.duas[b.dataset.say]=S.duas[b.dataset.say]||{days:[]}; x.days=x.days||[]; if(!x.days.includes(td)){ x.days.push(td); x.days=x.days.slice(-400); markToday(); doneAct('dua'); unlock(); sfxRight(); confetti(10) } save(); duaPage(focus); });
   app.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{ const id=b.dataset.count, d=DUA.find(z=>z.id===id); const x=S.duas[id]=S.duas[id]||{days:[]}; x.days=x.days||[]; if(!x.c||x.c.d!==td) x.c={d:td,n:0}; if(x.c.n>=d.times) return; x.c.n++; b.textContent=`👆 ${x.c.n} / ${d.times}`; try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
     if(x.c.n>=d.times){ if(!x.days.includes(td)){ x.days.push(td); x.days=x.days.slice(-400); markToday(); doneAct('dua'); } unlock(); sfxRight(); confetti(16); save(); duaPage(id); } else save(); });
   app.querySelectorAll('[data-know]').forEach(b=>b.onclick=()=>{ const x=S.duas[b.dataset.know]=S.duas[b.dataset.know]||{days:[]}; x.known=!x.known; if(x.known){unlock();sfxRight();confetti(20)} save(); duaPage(focus); });
   if(focus){ const el=document.getElementById('d-'+focus); if(el) setTimeout(()=>el.scrollIntoView({block:'center'}),50); }
+}
+
+
+/* ---------- Tasbih (dhikr counter) ---------- */
+const TASBIH=[
+ {id:'after',icon:'🕌',t:{en:'After prayer',sv:'Efter bönen',ar:'أذكار بعد الصلاة'},src:'Muslim 597',
+  seq:[{ar:'سُبْحَانَ اللَّهِ',tr:'SubhanAllah',n:33},{ar:'الْحَمْدُ لِلَّهِ',tr:'Alhamdulillah',n:33},{ar:'اللَّهُ أَكْبَرُ',tr:'Allahu Akbar',n:33},{ar:'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',tr:'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ala kulli shay-in qadir',n:1}],
+  m:{en:'After each prayer: 33 + 33 + 33, and La ilaha illallah to complete 100. Sins are forgiven even if they were like the foam of the sea.',sv:'Efter varje bön: 33 + 33 + 33, och La ilaha illallah för att fylla 100. Synderna förlåts även om de var som havets skum.',ar:'بعد كل صلاة: ثلاث وثلاثون تسبيحة وتحميدة وتكبيرة، وتمام المئة لا إله إلا الله، غُفرت خطاياه وإن كانت مثل زبد البحر.'}},
+ {id:'sleep',icon:'🌙',t:{en:'Before sleep',sv:'Innan sömnen',ar:'قبل النوم'},src:'Bukhari 3113 · Muslim 2727',
+  seq:[{ar:'سُبْحَانَ اللَّهِ',tr:'SubhanAllah',n:33},{ar:'الْحَمْدُ لِلَّهِ',tr:'Alhamdulillah',n:33},{ar:'اللَّهُ أَكْبَرُ',tr:'Allahu Akbar',n:34}],
+  m:{en:'The Prophet ﷺ taught Fatimah and Ali to say this when going to bed, and said it is better for them than a servant.',sv:'Profeten ﷺ lärde Fatimah och Ali att säga detta när de gick och lade sig, och sa att det är bättre för dem än en tjänare.',ar:'علّمه النبي ﷺ فاطمة وعليًّا عند النوم، وقال: هو خير لكما من خادم.'}},
+ {id:'istighfar',icon:'💚',t:{en:'Astaghfirullah',sv:'Astaghfirullah',ar:'الاستغفار'},src:'Muslim 2702',
+  seq:[{ar:'أَسْتَغْفِرُ اللَّهَ',tr:'Astaghfirullah',n:100}],
+  m:{en:'I ask Allah for forgiveness. The Prophet ﷺ asked Allah for forgiveness 100 times a day.',sv:'Jag ber Allah om förlåtelse. Profeten ﷺ bad Allah om förlåtelse 100 gånger om dagen.',ar:'كان النبي ﷺ يستغفر الله في اليوم مئة مرة.'}},
+ {id:'subhan',icon:'✨',t:{en:'SubhanAllahi wa bihamdihi',sv:'SubhanAllahi wa bihamdihi',ar:'سبحان الله وبحمده'},src:'Bukhari 6405 · Muslim 2691',
+  seq:[{ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',tr:'SubhanAllahi wa bihamdihi',n:100}],
+  m:{en:'Glory be to Allah and praise be to Him. Said 100 times a day, sins are wiped away even if they were like the foam of the sea.',sv:'Ära vare Allah och lov vare Honom. Sagt 100 gånger om dagen suddas synderna ut även om de var som havets skum.',ar:'من قالها في يوم مئة مرة حُطّت خطاياه وإن كانت مثل زبد البحر.'}},
+ {id:'tahlil',icon:'☝️',t:{en:'La ilaha illallah',sv:'La ilaha illallah',ar:'لا إله إلا الله'},src:'Tirmidhi 3383 (hasan)',
+  seq:[{ar:'لَا إِلَٰهَ إِلَّا اللَّهُ',tr:'La ilaha illallah',n:100}],
+  m:{en:'There is no god but Allah: the best remembrance of Allah.',sv:'Det finns ingen gud utom Allah: den bästa hågkomsten av Allah.',ar:'أفضل الذكر لا إله إلا الله.'}},
+ {id:'salawat',icon:'🌹',t:{en:'Salawat on the Prophet ﷺ',sv:'Salawat över Profeten ﷺ',ar:'الصلاة على النبي ﷺ'},src:'Muslim 408',
+  seq:[{ar:'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',tr:'Allahumma salli ala Muhammad',n:10}],
+  m:{en:'Whoever sends one blessing on the Prophet ﷺ, Allah sends ten blessings on him.',sv:'Den som sänder en välsignelse över Profeten ﷺ, över honom sänder Allah tio välsignelser.',ar:'من صلّى على النبي ﷺ صلاة واحدة صلّى الله عليه بها عشرًا.'}},
+ {id:'free',icon:'📿',t:{en:'Free counting',sv:'Fri räkning',ar:'عدّ حرّ'},src:'',
+  seq:[{ar:'',tr:'',n:0}],m:{en:'Count any dhikr you like.',sv:'Räkna vilken dhikr du vill.',ar:'عُدّ أي ذكر تحبّه.'}},
+];
+function tasbihPage(id){
+  const td=today(); const T=S.tasbih=S.tasbih||{total:0,day:{d:td,n:0},cur:{}};
+  if(!T.day||T.day.d!==td) T.day={d:td,n:0};
+  const set=TASBIH.find(x=>x.id===id)||TASBIH.find(x=>x.id===(T.last||'after'))||TASBIH[0]; T.last=set.id;
+  let st=T.cur[set.id]; if(!st||st.d!==td) st=T.cur[set.id]={d:td,i:0,n:0,done:0};
+  const L=S.lang, step=set.seq[st.i], goal=step.n;
+  const R=88, C=2*Math.PI*R, frac=goal?Math.min(1,st.n/goal):0;
+  app.innerHTML=topBar('📿 '+t('tasbih'),'duas')+`
+   <div class="tchips">${TASBIH.map(x=>`<button class="chip small${x.id===set.id?' on':''}" data-set="${x.id}">${x.icon} ${esc(x.t[L]||x.t.en)}</button>`).join('')}</div>
+   <div class="panel tpanel">
+     ${set.seq.length>1?`<div class="tsteps">${set.seq.map((q,k)=>`<span class="tstep${k===st.i?' on':''}${k<st.i||st.done?' ok':''}">${esc(q.tr.split(',')[0])}${q.n>1?' ×'+q.n:''}</span>`).join('')}</div>`:''}
+     ${step.ar?`<div class="dar tar">${step.ar}</div><div class="vtr">${esc(step.tr)}</div>`:''}
+     <button class="tbead${st.done?' done':''}" id="tbead" aria-label="${esc(t('tapCount'))}">
+       <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${R}" class="tring0"/><circle cx="100" cy="100" r="${R}" class="tring" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}" transform="rotate(-90 100 100)"/></svg>
+       <span class="tnum" id="tnum">${st.done?'✓':st.n}</span><span class="tgoal">${st.done?esc(t('tDone')):goal?'/ '+goal:''}</span></button>
+     <div class="vmean" style="text-align:center">${esc(set.m[L]||set.m.en)}</div>
+     ${set.src?`<div class="dsrc" style="text-align:center">${esc(t('source'))}: ${esc(set.src)}</div>`:''}
+     <div class="row" style="justify-content:center;margin-top:10px"><button class="small" id="treset">↺ ${esc(t('tReset'))}</button></div>
+     <div class="tstats"><span>${esc(t('tToday'))}: <b id="tday">${T.day.n}</b></span><span>${esc(t('tTotal'))}: <b id="ttot">${T.total}</b></span></div>
+   </div>`;
+  wire();
+  app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{ save(); tasbihPage(b.dataset.set) });
+  document.getElementById('treset').onclick=()=>{ T.cur[set.id]={d:td,i:0,n:0,done:0}; save(); tasbihPage(set.id) };
+  document.getElementById('tbead').onclick=()=>{
+    if(st.done){ T.cur[set.id]={d:td,i:0,n:0,done:0}; save(); return tasbihPage(set.id) }
+    st.n++; T.total++; T.day.n++; unlock();
+    if(goal&&st.n>=goal){
+      try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(_){}
+      if(st.i<set.seq.length-1){ st.i++; st.n=0; sfxTick(); }
+      else { st.done=1; markToday(); doneAct('dua'); sfxRight(); confetti(20); }
+      save(); return tasbihPage(set.id);
+    }
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+    document.getElementById('tnum').textContent=st.n; document.getElementById('tday').textContent=T.day.n; document.getElementById('ttot').textContent=T.total;
+    const ring=app.querySelector('.tring'); if(ring&&goal) ring.setAttribute('stroke-dashoffset',C*(1-st.n/goal));
+    if(st.n%10===0) save(); else clearTimeout(tasbihPage._t), tasbihPage._t=setTimeout(save,800);
+  };
 }
 
 /* ---------- "What is this?" videos and word game (English and Swedish) ---------- */
@@ -864,6 +927,7 @@ function route(){
   else if(h==='surahs') surahList();
   else if((m=h.match(/^surah-(\d+)(?:-(repeat|memo))?$/))&&SUR.find(x=>x.n===+m[1])) surahPage(+m[1],m[2]);
   else if(h==='duas') duaPage();
+  else if(h==='tasbih'||h.startsWith('tasbih-')) tasbihPage(h.split('-')[1]);
   else if((m=h.match(/^dua-([a-z]+)$/))) duaPage(m[1]);
   else if((m=h.match(/^ep-(\d+)$/))&&WD[+m[1]-1]&&!(P.parent.hidden||[]).includes(+m[1]-1)) episode(+m[1]-1);
   else if((m=h.match(/^ep-(\d+)-game$/))&&WD[+m[1]-1]&&!(P.parent.hidden||[]).includes(+m[1]-1)) wordGame(+m[1]-1);

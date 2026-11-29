@@ -1,7 +1,7 @@
 /* Interface words for Noor's Learners, in English, Swedish and Arabic. Edit freely. */
 window.UI = {
 en: {
-  reciter: "Reciter", download: "Download", teachStyle: "slow, best for learning",
+  reciter: "Reciter", download: "Download", tasbih: "Tasbih", tasbihSub: "Dhikr counter: after prayer, before sleep and more", tDone: "Done! MashaAllah", tReset: "Start again", tToday: "Today", tTotal: "All time", teachStyle: "slow, best for learning",
   shortS: "Short surahs", longS: "Longer surahs", juzS: "Juz 'Amma (part 30)", allS: "The whole Qur'an (114 surahs, in order)", specS: "Special verses", transNote: "English translation: {t}. Section summaries are simple explanations for children.", playFrom: "play from here", sectionLbl: "Verses {a}–{b}", verseLbl: "Verse {a}",
   learnFirst: "📖 Learn first", didYouKnow: "Did you know?", nowQuiz: "Well done! Now check what you learned.", startQuiz: "Start the quiz", autoPlay: "Auto-play", prevS: "Back", st_learnq: "Learn & quiz: {t}",
   shapes: "Letter shapes", shapes_d: "Lesson 2: how letters change inside words", f_alone: "Alone", f_start: "Start", f_mid: "Middle", f_end: "End", shapeQ: "Which letter is this?", shapeHelp: "Most letters change shape when they join other letters. Tap a letter to hear it.", noJoin: "Never joins the next letter",
@@ -74,7 +74,7 @@ en: {
   saw: "sallallahu alayhi wa sallam", letters: "ABCDEF"
 },
 sv: {
-  reciter: "Recitatör", download: "Ladda ner", teachStyle: "långsam, bäst för att lära",
+  reciter: "Recitatör", download: "Ladda ner", tasbih: "Tasbih", tasbihSub: "Dhikr-räknare: efter bönen, innan sömnen och mer", tDone: "Klart! MashaAllah", tReset: "Börja om", tToday: "Idag", tTotal: "Totalt", teachStyle: "långsam, bäst för att lära",
   shortS: "Korta suror", longS: "Längre suror", juzS: "Juz 'Amma (del 30)", allS: "Hela Koranen (114 suror, i ordning)", specS: "Särskilda verser", transNote: "Engelsk översättning: {t}. Sammanfattningarna är enkla förklaringar för barn.", playFrom: "spela härifrån", sectionLbl: "Verserna {a}–{b}", verseLbl: "Vers {a}",
   learnFirst: "📖 Lär dig först", didYouKnow: "Visste du?", nowQuiz: "Bra jobbat! Kolla nu vad du har lärt dig.", startQuiz: "Starta quizet", autoPlay: "Spela automatiskt", prevS: "Bakåt", st_learnq: "Lär & quiz: {t}",
   shapes: "Bokstävernas former", shapes_d: "Lektion 2: hur bokstäver ändras i ord", f_alone: "Ensam", f_start: "Början", f_mid: "Mitten", f_end: "Slutet", shapeQ: "Vilken bokstav är det här?", shapeHelp: "De flesta bokstäver ändrar form när de sätts ihop med andra. Tryck på en bokstav för att höra den.", noJoin: "Binds aldrig till nästa bokstav",
@@ -147,7 +147,7 @@ sv: {
   saw: "sallallahu alayhi wa sallam", letters: "ABCDEF"
 },
 ar: {
-  reciter: "القارئ", download: "تحميل", teachStyle: "مرتّل، الأفضل للتعلّم",
+  reciter: "القارئ", download: "تحميل", tasbih: "التسبيح", tasbihSub: "عدّاد الأذكار: بعد الصلاة وقبل النوم وغيرها", tDone: "تمّ! ما شاء الله", tReset: "ابدأ من جديد", tToday: "اليوم", tTotal: "المجموع", teachStyle: "مرتّل، الأفضل للتعلّم",
   shortS: "السور القصيرة", longS: "السور الأطول", juzS: "جزء عمّ (الجزء الثلاثون)", allS: "القرآن كاملًا (١١٤ سورة بالترتيب)", specS: "آيات مميزة", transNote: "الترجمة الإنجليزية: {t}. الملخصات شرح مبسّط للأطفال.", playFrom: "شغّل من هنا", sectionLbl: "الآيات {a}–{b}", verseLbl: "الآية {a}",
   learnFirst: "📖 تعلّم أولًا", didYouKnow: "هل تعلم؟", nowQuiz: "أحسنت! الآن اختبر ما تعلّمته.", startQuiz: "ابدأ الاختبار", autoPlay: "تشغيل تلقائي", prevS: "السابق", st_learnq: "تعلّم واختبر: {t}",
   shapes: "أشكال الحروف", shapes_d: "الدرس الثاني: كيف تتغيّر الحروف داخل الكلمات", f_alone: "منفصل", f_start: "أول الكلمة", f_mid: "وسط الكلمة", f_end: "آخر الكلمة", shapeQ: "ما هذا الحرف؟", shapeHelp: "معظم الحروف يتغيّر شكلها عند اتصالها بحروف أخرى. اضغط على الحرف لتسمعه.", noJoin: "لا يتصل بالحرف الذي بعده",
