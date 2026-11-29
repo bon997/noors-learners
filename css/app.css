@@ -334,3 +334,12 @@ a.topic{text-decoration:none;color:var(--navy)}
 .tchips .chip{white-space:nowrap;flex:0 0 auto}
 .tpanel .tar{text-align:center;direction:rtl}
 .tbead{width:210px;height:210px;margin:8px auto}
+
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.scard{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:inherit;text-align:center;padding:14px 8px}
+.scard .sic{font-size:46px;line-height:1}.scard .stx{display:flex;flex-direction:column;align-items:center;gap:4px}.scard .stars svg{width:20px;height:20px}
+.spage{text-align:center}.semoji{font-size:84px;line-height:1.1;margin:10px 0}
+.stext{font-size:clamp(19px,4.4vw,24px);line-height:1.5;font-weight:600;margin:8px 4px}.stext.reading{outline:3px dashed currentColor;outline-offset:6px;border-radius:12px}
+.sdots{display:flex;justify-content:center;gap:6px}.sdots span{width:12px;height:12px;border-radius:50%;background:#ddd;border:2px solid var(--navy)}.sdots span.on{background:var(--sun)}.sdots span.ok{background:var(--green)}
+.slesson{margin-bottom:12px}.slinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.slinks .chip{text-decoration:none}
+.spage a.chip,.slesson a.chip,#sq a.chip{text-decoration:none}

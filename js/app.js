@@ -26,7 +26,7 @@ function doneAct(key){ if(!S) return; if(S.today.d!==today()) S.today={d:today()
 function streak(){const set=new Set(S.days);let n=0;const d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(set.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toISOString().slice(0,10)){d.setDate(d.getDate()-1)}else break}return n}
 const getStars=(lv,key)=>((S.stars[lv]||{})[key])||0;
 function setStars(lv,key,n){S.stars[lv]=S.stars[lv]||{}; if(n>(S.stars[lv][key]||0)){S.stars[lv][key]=n} save()}
-const totalStars=()=>Object.values(S.stars).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)+(window.SURAHS||[]).reduce((a,s)=>a+surahStars(s.n),0)+Object.values(S.duas||{}).reduce((a,d)=>a+(d.known?1:0),0);
+const totalStars=()=>Object.values(S.stars).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)+(window.SURAHS||[]).reduce((a,s)=>a+surahStars(s.n),0)+Object.values(S.duas||{}).reduce((a,d)=>a+(d.known?1:0),0)+Object.values(S.stories||{}).reduce((a,b)=>a+b,0);
 function surahStars(n){const h=S.hifz[n]; if(!h) return 0; return h.done?3:h.repeated?2:h.listened?1:0}
 
 /* ---------- languages ---------- */
@@ -207,7 +207,7 @@ function worldQuran(){
 
 /* ---------- topic list ---------- */
 function topics(){
-  app.innerHTML=topBar(t('choose'),'home')+`<p style="margin:0 4px 12px;font-weight:600">${esc(t('lv_'+S.level))} · ${esc(t('lv_'+S.level+'_d'))}</p>
+  app.innerHTML=topBar(t('choose'),'home')+`<a class="panel ttile" href="#stories"><span class="dic">📜</span><span><b>${esc(t('stories'))}</b><br><small>${esc(t('storiesSub'))}</small></span><span class="tarrow">›</span></a><p style="margin:0 4px 12px;font-weight:600">${esc(t('lv_'+S.level))} · ${esc(t('lv_'+S.level+'_d'))}</p>
   <div class="topics">${EN.map((e,i)=>`<a class="topic" href="#topic-${i+1}"><span class="pic">${scene(e.scenes[0])}</span><span class="tx"><b>${esc(Q(i).title)}</b>${starRow(getStars(S.level,'t'+i))}</span></a>`).join('')}</div>`;
   wire();
 }
@@ -772,6 +772,62 @@ function tasbihPage(id){
   };
 }
 
+/* ---------- Prophet stories: 5 picture pages, read aloud, a lesson, Qur'an links and a 3-question quiz ---------- */
+const STO=window.STORIES||[];
+const LI={en:1,sv:2,ar:3};
+const stStars=id=>((S.stories||{})[id])||0;
+function storiesList(){
+  stopVoice();
+  app.innerHTML=topBar('📜 '+t('stories'),'quizzes')+`<p class="hint2" style="margin:0 4px 12px">${esc(t('storiesNote'))}</p>
+  <div class="slist">${STO.map(s=>`<a class="panel scard" href="#story-${s.id}"><span class="sic">${s.icon}</span><span class="stx"><b>${esc(s.name[S.lang]||s.name.en)}</b>${starRow(stStars(s.id))}</span></a>`).join('')}</div>`;
+  wire();
+}
+function storyPage(id,k){
+  stopVoice(); const s=STO.find(x=>x.id===id); if(!s) return storiesList();
+  const L=S.lang, li=LI[L]||1, N=s.pages.length; k=Math.max(0,Math.min(+k||0,N));
+  const nm=s.name[L]||s.name.en;
+  if(k<N){
+    const pg=s.pages[k];
+    app.innerHTML=topBar('📜 '+nm,'stories')+`<div class="panel spage">
+      <div class="sdots">${s.pages.map((_,i)=>`<span class="${i===k?'on':i<k?'ok':''}"></span>`).join('')}<span class="${'q'}"></span></div>
+      <div class="semoji">${pg[0]}</div>
+      <p class="stext" id="stext"${L==='ar'?' dir="rtl"':''}>${esc(pg[li])}</p>
+      <div class="row" style="justify-content:center;margin-top:14px">
+        <a class="small chip" href="#story-${id}-${k-1}" ${k===0?'style="visibility:hidden"':''}>◀ ${esc(t('prevS'))}</a>
+        <button class="small" id="sread">🔊</button>
+        <a class="big mint" href="#story-${id}-${k+1}" style="text-decoration:none">${esc(k<N-1?t('next'):t('lessonT'))} ▶</a></div></div>`;
+    wire();
+    const rd=()=>{ const el=$('#stext'); el.classList.add('reading'); speak(pg[li].replace(/ﷺ/g,t('saw')),L==='ar'?'ar':L==='sv'?'sv-SE':'en-US').then(()=>el&&el.classList.remove('reading')) };
+    $('#sread').onclick=()=>{ unlock(); stopVoice(); rd() };
+    if(S.voice&&k>0) rd();
+    return;
+  }
+  // lesson, links and quiz
+  const qs=s.quiz.map(([q,a])=>{ const order=shuffle([0,1,2]); return {q:q[L]||q.en,o:order.map(i=>a[i][li-1]),c:order.indexOf(0)} });
+  let qi=0, right=0, miss=false;
+  const links=s.surahs.filter(n=>SUR.find(x=>x.n===n)).map(n=>{ const x=SUR.find(y=>y.n===n); return `<a class="chip small" href="#surah-${n}">📖 ${n}. ${esc(S.lang==='ar'?x.ar:x.en)}</a>` }).join(' ');
+  app.innerHTML=topBar('📜 '+nm,'stories')+`<div class="panel slesson"><h2 class="sec" style="margin-top:0">💡 ${esc(t('lessonT'))}</h2>
+    <p class="stext"${L==='ar'?' dir="rtl"':''}>${esc(s.lesson[L]||s.lesson.en)}</p>
+    <div class="slinks">${links}</div><div class="dsrc">${esc(t('source'))}: ${esc(t('quranRef'))} ${esc(s.refs)}</div></div>
+    <div class="panel" id="sq"></div>`;
+  wire();
+  const box=$('#sq');
+  const show=()=>{
+    if(qi>=qs.length){ const n=right===3?3:right===2?2:1; S.stories=S.stories||{}; if(n>(S.stories[id]||0)) S.stories[id]=n; markToday(); doneAct('quiz'); save(); sfxRight(); confetti(n*8);
+      const nx=STO[STO.findIndex(x=>x.id===id)+1];
+      box.innerHTML=`<div style="text-align:center"><div class="semoji">🌟</div>${starRow(n)}<p class="stext">${right} / 3</p>
+        <div class="row" style="justify-content:center"><a class="chip small" href="#story-${id}">↺ ${esc(t('tReset'))}</a>${nx?`<a class="big mint" href="#story-${nx.id}" style="text-decoration:none">${nx.icon} ${esc(nx.name[L]||nx.name.en)} ▶</a>`:`<a class="big mint" href="#stories" style="text-decoration:none">📜 ${esc(t('stories'))}</a>`}</div></div>`; return; }
+    const q=qs[qi]; miss=false;
+    box.innerHTML=`<h2 class="sec" style="margin-top:0">❓ ${qi+1} / 3</h2><p class="stext">${esc(q.q)}</p>
+      <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="let">${t('letters')[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+    if(S.voice) speak(q.q,L==='ar'?'ar':L==='sv'?'sv-SE':'en-US');
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ unlock(); const j=+b.dataset.j;
+      if(j===q.c){ b.classList.add('right'); sfxRight(); if(!miss) right++; box.querySelectorAll('.opt').forEach(x=>x.disabled=true); qi++; setTimeout(show,900) }
+      else { b.classList.add('wrong'); b.disabled=true; sfxWrong(); miss=true } });
+  };
+  show();
+}
+
 /* ---------- "What is this?" videos and word game (English and Swedish) ---------- */
 const WD=window.WORDS||[];
 const epTitle=e=>e[S.lang]||e.en;
@@ -927,6 +983,8 @@ function route(){
   else if(h==='surahs') surahList();
   else if((m=h.match(/^surah-(\d+)(?:-(repeat|memo))?$/))&&SUR.find(x=>x.n===+m[1])) surahPage(+m[1],m[2]);
   else if(h==='duas') duaPage();
+  else if(h==='stories') storiesList();
+  else if((m=h.match(/^story-([a-z]+)(?:-(\d+))?$/))) storyPage(m[1],m[2]);
   else if(h==='tasbih'||h.startsWith('tasbih-')) tasbihPage(h.split('-')[1]);
   else if((m=h.match(/^dua-([a-z]+)$/))) duaPage(m[1]);
   else if((m=h.match(/^ep-(\d+)$/))&&WD[+m[1]-1]&&!(P.parent.hidden||[]).includes(+m[1]-1)) episode(+m[1]-1);
