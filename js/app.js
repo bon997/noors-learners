@@ -978,6 +978,35 @@ function wordGame(i){
 }
 
 /* ---------- parents ---------- */
+/* ---------- Backup and restore (parent area): move all children's progress to a new phone, no account needed ---------- */
+const BKP='NL1:';
+async function bkPack(){ const json=JSON.stringify({app:'noors-learners',v:2,at:new Date().toISOString(),data:P});
+  try{ if(window.CompressionStream){ const buf=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(); let b='',u=new Uint8Array(buf); for(let i=0;i<u.length;i+=8192) b+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return {json,code:BKP+'z'+btoa(b)} } }catch(e){}
+  return {json,code:BKP+'p'+btoa(unescape(encodeURIComponent(json)))} }
+async function bkUnpack(txt){ txt=(txt||'').trim(); let json=txt;
+  if(txt.startsWith(BKP)){ const kind=txt[4], b=atob(txt.slice(5).replace(/\s+/g,''));
+    if(kind==='z'){ const u=Uint8Array.from(b,c=>c.charCodeAt(0)); json=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text() } else json=decodeURIComponent(escape(b)) }
+  const o=JSON.parse(json), d=o&&o.app==='noors-learners'?o.data:o;
+  if(!d||typeof d!=='object'||!d.profiles||!Array.isArray(d.order)||!d.order.length||!d.order.every(id=>d.profiles[id])) throw new Error('bad');
+  return d }
+function bkStamp(){ P.parent.lastBackup=new Date().toLocaleDateString(curLang()==='sv'?'sv-SE':curLang()==='ar'?'ar':'en-GB'); save() }
+function wireBackup(){
+  const msg=(m,ok)=>{ const e=$('#bkMsg'); if(e){ e.textContent=m; e.style.color=ok?'#16A34A':'#DC2626' } };
+  const fname=()=>`noors-learners-backup-${today()}.json`;
+  $('#bkFile').onclick=async()=>{ const {json}=await bkPack(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=fname(); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500); bkStamp(); msg('✓ '+t('bk_done'),1) };
+  const sh=$('#bkShare'); if(sh) sh.onclick=async()=>{ const {json,code}=await bkPack(); try{ const f=new File([json],fname(),{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:"Noor's Learners"}); else await navigator.share({title:"Noor's Learners",text:code}); bkStamp(); msg('✓ '+t('bk_done'),1) }catch(e){} };
+  $('#bkCode').onclick=async()=>{ const {code}=await bkPack(); const ta=$('#bkTxt'); ta.value=code; ta.select(); try{ await navigator.clipboard.writeText(code); msg('✓ '+t('bk_copied'),1) }catch(e){ try{document.execCommand('copy'); msg('✓ '+t('bk_copied'),1)}catch(_){ msg(t('bk_copyHand'),1) } } bkStamp() };
+  $('#bkIn').onchange=async e=>{ const f=e.target.files[0]; if(f){ $('#bkTxt').value=await f.text(); $('#bkGo').click() } };
+  $('#bkGo').onclick=async()=>{ let d; try{ d=await bkUnpack($('#bkTxt').value) }catch(e){ return msg('✗ '+t('bk_bad'),0) }
+    const names=d.order.map(id=>(d.profiles[id].avatar||'')+' '+(d.profiles[id].name||'')).join(', ');
+    const dl=document.createElement('div'); dl.className='dialog';
+    dl.innerHTML=`<div class="panel" role="dialog" aria-modal="true"><h3>${esc(t('bk_confirm'))}</h3><p>${esc(names)}</p><div class="row" style="margin-top:14px"><button class="small" id="no">${esc(t('cancel'))}</button><button class="small" id="yes" style="background:#8FE3C8">${esc(t('yes'))}</button></div></div>`;
+    document.body.appendChild(dl); dl.querySelector('#no').onclick=()=>dl.remove();
+    dl.querySelector('#yes').onclick=async()=>{ try{ localStorage.setItem(KEY2+'.beforeRestore',JSON.stringify(P)) }catch(_){}
+      const keepParent=P.parent; P=d; P.parent=Object.assign({},keepParent,d.parent||{}); P.usage=P.usage||{}; if(!P.profiles[P.cur]) P.cur=P.order[0];
+      S=null; useProfile(P.cur); dl.remove(); await loadLang(S.lang); applyLang(); confetti(20); parents(); setTimeout(()=>{ const m=$('#bkMsg'); if(m){ m.textContent='✓ '+t('bk_ok'); m.style.color='#16A34A'; $('#bk').scrollIntoView({block:'center'}) } },50) }; };
+}
+
 function parents(){
   const lvls=['little','explorer','champion'];
   const kids=P.order.map(id=>P.profiles[id]).filter(Boolean), pp=P.parent;
@@ -989,6 +1018,13 @@ function parents(){
       <small>${esc(t('usedToday').replace('{n}',(P.usage[k.id]&&P.usage[k.id].d===today()?P.usage[k.id].mins:0)))}</small>
       ${kids.length>1?`<button class="small" data-kdel="${k.id}">${esc(t('del'))}</button>`:''}</div>`).join('')}</div>
     <div class="row" style="justify-content:flex-start;margin-top:10px"><a class="small" href="#who-add" style="text-decoration:none;color:inherit">＋ ${esc(t('addChild'))}</a></div></div>
+  <div class="panel" id="bk"><h3>💾 ${esc(t('bk_title'))}</h3><p>${esc(t('bk_d'))}</p>
+    ${pp.lastBackup?`<p><small>${esc(t('bk_last'))}: ${esc(pp.lastBackup)}</small></p>`:''}
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="small" id="bkFile">⬇ ${esc(t('bk_file'))}</button>${navigator.share?`<button class="small" id="bkShare">📤 ${esc(t('bk_share'))}</button>`:''}<button class="small" id="bkCode">📋 ${esc(t('bk_code'))}</button></div>
+    <h3 style="margin-top:14px">♻️ ${esc(t('bk_restore'))}</h3><p>${esc(t('bk_restore_d'))}</p>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><label class="small chip" style="cursor:pointer">📁 ${esc(t('bk_pick'))}<input type="file" id="bkIn" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+    <textarea id="bkTxt" rows="3" placeholder="${esc(t('bk_paste'))}" style="width:100%;margin-top:8px;border:3px solid var(--navy);border-radius:14px;padding:8px;font:inherit;font-size:14px"></textarea>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="small" id="bkGo">♻️ ${esc(t('bk_restore'))}</button><span id="bkMsg" style="font-weight:700"></span></div></div>
   <div class="panel"><h3>${esc(t('p_limit'))}</h3><div class="row" style="justify-content:flex-start">${[0,10,15,20,30,45].map(m=>`<button class="small" data-lim="${m}" aria-pressed="${(+pp.limit||0)===m}">${m?m+' '+esc(t('minutes')):esc(t('off'))}</button>`).join('')}</div></div>
   <div class="panel"><h3>${esc(t('p_music'))}</h3><div class="row" style="justify-content:flex-start"><button class="small" data-mus="1" aria-pressed="${pp.music!==false}">${esc(t('on'))}</button><button class="small" data-mus="0" aria-pressed="${pp.music===false}">${esc(t('off'))}</button></div></div>
   <div class="panel"><h3>${esc(t('p_focus'))}</h3><div class="row" style="justify-content:flex-start">${['auto','quran','islam','duas','words'].map(f=>`<button class="small" data-foc="${f}" aria-pressed="${(pp.focus||'auto')===f}">${esc(f==='auto'?t('auto'):t('w_'+f))}</button>`).join('')}</div></div>
@@ -1013,6 +1049,7 @@ function parents(){
   <div class="panel"><h3>${esc(t('p_install'))}</h3><p>${esc(t('p_install_d'))}</p></div>`;
   wire();
   const again=()=>{ S.today.path=null; save(); parents(); };
+  wireBackup();
   app.querySelectorAll('[data-klv]').forEach(x=>x.onchange=()=>{ const k=P.profiles[x.dataset.klv]; k.level=x.value; k.today.path=null; save(); parents(); });
   app.querySelectorAll('[data-klg]').forEach(x=>x.onchange=async()=>{ const k=P.profiles[x.dataset.klg]; k.lang=x.value; k.today.path=null; save(); if(k.id===S.id){ await loadLang(k.lang); applyLang(); } parents(); });
   app.querySelectorAll('[data-ksw]').forEach(x=>x.onclick=async()=>{ useProfile(x.dataset.ksw); await loadLang(S.lang); applyLang(); parents(); });
