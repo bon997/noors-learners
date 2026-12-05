@@ -1,0 +1,1169 @@
+<title>Noor's Learning Land</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Fredoka:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+/* layout: one scrolling column (max 640px), white sticky top bar, chunky sticker-style tiles on a bright sky.
+   Deliberately a single bright look for children, so no dark theme; every colour is set explicitly. */
+:root{
+  --ink:#1B2559; --ink-soft:#4B5688;
+  --sky-1:#BFEAFF; --sky-2:#FFF4CF; --card:#FFFFFF;
+  --sun:#FFC629; --coral:#FF5C7A; --mint:#1FC48D; --violet:#7C5CFC; --orange:#FF8A3D; --blue:#2FA8FF; --pink:#FF7ACB; --teal:#14B8A6;
+  --f-ui:'Fredoka',system-ui,-apple-system,'Segoe UI',Roboto,'Arial Rounded MT Bold',sans-serif;
+  --f-ar:'Baloo Bhaijaan 2','Noto Naskh Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif;
+  color-scheme: light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky-1);color:var(--ink);font-family:var(--f-ui);font-size:17px;line-height:1.35;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:focus-visible,[role=button]:focus-visible{outline:4px solid var(--violet);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.ar{font-family:var(--f-ar);font-weight:700;line-height:1.5}
+
+.sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,var(--sky-1) 0%,#E6F7FF 55%,var(--sky-2) 100%);overflow:hidden}
+.cloud{position:absolute;left:0;height:34px;width:110px;border-radius:34px;background:rgba(255,255,255,.9);animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:50px;height:50px;left:16px;bottom:12px}
+.cloud::after{width:64px;height:64px;left:44px;bottom:6px}
+.c1{top:14%;animation-duration:70s;animation-delay:-20s}
+.c2{top:46%;animation-duration:95s;animation-delay:-60s;scale:.8}
+.c3{top:76%;animation-duration:80s;animation-delay:-5s;scale:1.1}
+@keyframes drift{from{translate:-160px 0}to{translate:calc(100vw + 40px) 0}}
+
+.wrap{width:100%;max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#fff;z-index:30}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fff;border-bottom:3px solid var(--ink)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
+.bar h1{flex:1;min-width:0;font-size:1.2rem;line-height:1.1;font-weight:700;text-wrap:balance}
+.logo{width:48px;height:48px;flex:none}
+.logo svg{width:100%;height:100%;display:block}
+.icon{width:48px;height:48px;flex:none;border-radius:16px;border:3px solid var(--ink);background:#fff;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;padding:0}
+.icon svg{width:26px;height:26px}
+.icon:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.chip-stars{display:flex;align-items:center;gap:6px;padding:6px 12px;border:3px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.chip-stars svg{width:22px;height:22px}
+.chip-stars.pop{animation:popA .5s cubic-bezier(.2,1.5,.4,1)}
+
+#app{padding-block:18px 44px;display:flex;flex-direction:column;gap:18px}
+#app>*{animation:enter .38s cubic-bezier(.2,.9,.3,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes popA{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+@keyframes think{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes jump{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.1) rotate(-8deg)}70%{transform:translateY(0) scale(.94,1.06)}100%{transform:translateY(0) scale(1)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes spinIn{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes floatUp{from{transform:translate(-50%,0) scale(.7);opacity:1}to{transform:translate(-50%,-90px) scale(1.25);opacity:0}}
+
+.card{background:var(--card);border:3px solid var(--ink);border-radius:28px;box-shadow:0 6px 0 var(--ink);padding:16px}
+.btn{min-height:56px;padding:10px 20px;border:3px solid var(--ink);border-radius:20px;background:#fff;font-weight:700;font-size:1.1rem;box-shadow:0 5px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn svg{width:24px;height:24px;flex:none}
+.btn.go{background:var(--mint)}
+.btn.sun{background:var(--sun)}
+.btn.pink{background:#FF9CD5}
+.btn.lg{min-height:64px;font-size:1.25rem}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.row>.btn{flex:1 1 140px}
+.sec{margin:6px 4px 0;font-size:1.4rem;font-weight:700}
+.note{font-size:.95rem;color:var(--ink-soft);font-weight:500;text-align:center}
+
+/* mascots */
+.mascot{width:var(--ms,96px);height:var(--ms,96px);flex:none}
+.mascot.mini{--ms:76px}.mascot.big{--ms:132px}
+.mascot svg{width:100%;height:100%;display:block;overflow:visible}
+.mascot .f-idle,.mascot .f-think,.mascot .f-happy{display:none}
+.mascot.m-idle .f-idle,.mascot.m-think .f-think,.mascot.m-happy .f-happy{display:inline}
+.mascot .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.mascot.m-idle{animation:bob 2.4s ease-in-out infinite alternate}
+.mascot.m-think{animation:think 1.6s ease-in-out infinite alternate}
+.mascot.m-happy{animation:jump .6s ease-out 3}
+.mrow{display:flex;align-items:center;gap:12px}
+.bubble{position:relative;flex:1;min-width:0;background:#FFF7DA;border:3px solid var(--ink);border-radius:20px;padding:10px 14px;font-weight:600;font-size:1.05rem}
+.bubble::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:11px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-8px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:8px solid #FFF7DA;border-left:0}
+
+/* home */
+.hero{display:grid;gap:14px}
+.meter{height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--sun));border-radius:999px;transition:width .35s}
+.rank{display:grid;gap:6px}
+.rank b{font-size:1.3rem}
+.rank small{color:var(--ink-soft);font-weight:500}
+.set{display:grid;gap:10px}
+.set .lab{font-weight:700}
+.sel{display:block;width:100%;margin-top:4px;min-height:46px;padding:6px 10px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:inherit;font-size:1rem}
+.tmr{position:relative;width:104px;height:104px;margin:6px auto}.tmr svg{width:100%;height:100%}.tmr b{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem;font-variant-numeric:tabular-nums}
+.reveal{margin-top:12px;padding:12px;border:3px solid var(--ink);border-radius:18px;background:#FFF6D6;text-align:center}.reveal h3{margin:0 0 4px}.reveal p{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:6px 16px;border:3px solid var(--ink);border-radius:999px;background:#fff;font-weight:600;box-shadow:0 3px 0 var(--ink)}
+.chip[aria-pressed=true]{background:var(--sun);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.tile{min-height:136px;border:3px solid var(--ink);border-radius:28px;background:var(--c);color:var(--t);box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;text-align:center}
+.tile:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.tile .g{width:66px;height:66px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-size:2rem;font-weight:700;color:var(--ink);line-height:1}
+.tile .g svg{width:34px;height:34px}
+.tile .g b{font-size:1.45rem}
+.tile .tl{font-weight:700;font-size:1.25rem;line-height:1.1}
+.tile .ts{font-size:.92rem;font-weight:500}
+
+/* play */
+.q{display:grid;gap:14px}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:28px;height:10px;border-radius:6px;background:#E4E9F7;border:2px solid var(--ink)}
+.dots i.d{background:var(--mint)}
+.dots i.c{background:var(--sun)}
+.qhead{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.prompt{font-size:clamp(1.4rem,6vw,1.9rem);line-height:1.15;text-wrap:balance;flex:1;min-width:0}
+.eqbig{font-size:clamp(2.2rem,11vw,3.4rem);font-variant-numeric:tabular-nums}
+.visual{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:96px;background:#F2FAFF;border:3px dashed #9AB7E8;border-radius:22px;padding:12px}
+.visual:empty{display:none}
+.objs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.ob{position:relative;display:inline-block;width:var(--osz,2.6rem);height:var(--osz,2.6rem);animation:popIn .4s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0ms)}
+.ob svg{width:100%;height:100%;display:block}
+.ob.gone svg{opacity:.35;filter:grayscale(1)}
+.ob.gone::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:4px;margin-top:-2px;background:var(--coral);border-radius:2px;transform:rotate(-35deg)}
+.sign{font-size:2.2rem;font-weight:700}
+.eq{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.qmark{width:48px;height:48px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);display:grid;place-items:center;font-size:1.7rem;font-weight:700}
+.array{display:grid;gap:4px;justify-items:center}
+.array .objs{gap:3px}
+.cap{font-weight:600;color:var(--ink-soft)}
+.bigar{font-size:clamp(6rem,34vw,9rem);line-height:1.3}
+.pic{display:grid;gap:2px;justify-items:center;text-align:center}
+.pic .emo{font-size:4rem;line-height:1.2}
+.pic .ar{font-size:2.2rem}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{position:relative;min-height:84px;border:3px solid var(--ink);border-radius:22px;background:var(--c);box-shadow:0 5px 0 var(--ink);font-weight:700;font-size:clamp(1.5rem,7vw,2.1rem);padding:8px;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ans.ar{font-size:clamp(2.6rem,12vw,3.6rem);line-height:1.3}
+.ans:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.ans.ok{background:#3DDC84;animation:popA .5s cubic-bezier(.2,1.5,.4,1)}
+.ans.ok::after{content:"\2713";position:absolute;top:-12px;right:-8px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-size:1.1rem;line-height:1}
+.ans.no{animation:shake .4s;opacity:.4}
+.bigspeak{width:92px;height:92px;border-radius:50%}
+.bigspeak svg{width:48px;height:48px}
+
+/* result, rewards */
+.res{display:grid;gap:14px;justify-items:center;text-align:center}
+.res h2{font-size:1.9rem;line-height:1.1}
+.starrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.starrow svg{width:44px;height:44px;animation:popIn .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0ms)}
+.earn{font-size:1.2rem;font-weight:600}
+.medals{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.medal{width:72px;height:86px}
+.medal.lock{filter:grayscale(1);opacity:.5}
+.mcell{display:grid;gap:4px;justify-items:center;text-align:center}
+.mcell b{font-size:1rem;line-height:1.1}
+.mcell small{font-size:.82rem;color:var(--ink-soft);line-height:1.2}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.bgrid .medal{width:84px;height:100px}
+.pop-in{animation:spinIn .6s cubic-bezier(.2,1.4,.4,1) both}
+
+/* letters */
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (min-width:520px){.lgrid{grid-template-columns:repeat(7,1fr)}}
+.lcard{aspect-ratio:1/1.1;border:3px solid var(--ink);border-radius:20px;background:var(--c);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);padding:2px}
+.lcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.lcard .ar{font-size:2.3rem;line-height:1.2}
+.lcard small{font-size:.82rem;font-weight:600}
+.ld{display:grid;gap:14px;justify-items:center;text-align:center}
+.bigletter{width:min(58vw,220px);aspect-ratio:1;border-radius:50%;background:var(--c);border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);display:grid;place-items:center;animation:spinIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.bigletter .ar{font-size:clamp(5rem,26vw,8rem);line-height:1.2;color:var(--ink)}
+.lname{font-size:1.8rem;display:flex;gap:12px;align-items:baseline;justify-content:center;flex-wrap:wrap}
+.lname .ar{font-size:2rem}
+.word{width:100%;display:flex;align-items:center;gap:14px;background:#FFF7DA;border:3px solid var(--ink);border-radius:22px;padding:12px 14px;text-align:left}
+.word .emo{font-size:3rem;line-height:1}
+.word .w{flex:1;min-width:0}
+.word .w .ar{font-size:1.9rem;line-height:1.3;direction:rtl;text-align:left}
+.word .w div:last-child{font-weight:600}
+.warn{background:#FFF1D6;border:3px solid var(--orange);border-radius:16px;padding:10px 12px;font-size:.92rem;font-weight:500}
+
+/* tracing */
+.tr{display:grid;gap:12px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px}
+.strip button{flex:none;scroll-snap-align:center;min-width:54px;height:54px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--ink);font-size:1.7rem;line-height:1;padding:0 6px}
+.strip button[aria-current=true]{background:var(--sun)}
+.strip button.dn{background:#C9F7DF}
+.tinfo{display:flex;gap:10px;align-items:baseline;justify-content:center;font-size:1.4rem}
+.tinfo .ar{font-size:1.7rem}
+.tw{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto;border:3px solid var(--ink);border-radius:26px;background:#fff;overflow:hidden;box-shadow:0 6px 0 var(--ink)}
+.tw::before{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:3px dotted #C9D5F2}
+.tw canvas{position:absolute;inset:0;width:100%;height:100%}
+#td{touch-action:none;cursor:crosshair}
+.tw.win{box-shadow:0 6px 0 var(--ink),0 0 0 6px #3DDC84}
+.tmsg{text-align:center;font-weight:700;font-size:1.15rem;min-height:1.5em}
+
+/* matching */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{aspect-ratio:3/4;border:0;background:none;padding:0;perspective:700px}
+.mci{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.mc.up .mci,.mc.done .mci{transform:rotateY(180deg)}
+.mc.miss{animation:shake .4s}
+.face{position:absolute;inset:0;display:grid;place-items:center;border:3px solid var(--ink);border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 4px 0 var(--ink);text-align:center}
+.face.back{background:repeating-linear-gradient(45deg,#7C5CFC 0 10px,#8F73FF 10px 20px);color:#fff;font-size:1.8rem}
+.face.front{background:#fff;transform:rotateY(180deg);font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.mc.done .face.front{background:#C9F7DF;border-color:#0E8F5A}
+.face .ar{font-size:2.3rem;line-height:1.2}
+.face .emo{font-size:2.1rem;line-height:1}
+.mstat{display:flex;justify-content:center;gap:12px;font-weight:700}
+
+/* overlays */
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,200%);transition:transform .4s cubic-bezier(.2,1.2,.4,1);z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:8px 16px 8px 10px;font-weight:700}
+.toast.show{transform:translate(-50%,0)}
+.toast .medal{width:48px;height:58px}
+.toast small{display:block;font-weight:500;color:var(--ink-soft)}
+.fstar{position:fixed;z-index:55;pointer-events:none;font-weight:700;font-size:1.5rem;color:var(--ink);text-shadow:0 0 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;animation:floatUp .9s ease-out forwards}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* how to pray */
+.sal{display:grid;gap:14px}
+.sal h2{font-size:1.5rem;line-height:1.15}
+.subt{color:var(--ink-soft);font-weight:600}
+.how{font-size:1.1rem}
+.sal-scene{position:relative;border:3px solid var(--ink);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#DFF3FF,#FFF4CF)}
+.sal-scene svg{display:block;width:100%;height:auto}
+.sbub{position:absolute;left:10px;top:10px;max-width:62%;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-weight:700;font-size:1rem;line-height:1.2;animation:popA .5s cubic-bezier(.2,1.5,.4,1)}
+.sbub:empty{display:none}
+.ctrl .btn[disabled]{cursor:default}
+.rec{display:grid;gap:8px;background:#FFF7DA;border:3px solid var(--ink);border-radius:22px;padding:14px 12px}
+.arx{font-family:'Amiri','Noto Naskh Arabic','Geeza Pro',serif;font-size:clamp(1.5rem,6.5vw,2.1rem);line-height:2;direction:rtl;text-align:center;white-space:pre-line;font-weight:700}
+.trx{font-weight:600;color:#3D2FA8;white-space:pre-line;text-align:center}
+.enx{color:var(--ink-soft);white-space:pre-line;text-align:center}
+.cnt{display:flex;gap:8px;justify-content:center;align-items:center}
+.cnt::before{content:"Say it 3 times";font-weight:600;margin-right:6px}
+.cnt i{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:700;animation:lit .4s both;animation-delay:var(--d,0s)}
+@keyframes lit{from{background:#fff;transform:scale(.8)}to{background:var(--sun);transform:scale(1)}}
+.sdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sdots button{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-weight:700;font-size:.85rem;padding:0}
+.sdots button[aria-current=true]{background:var(--sun)}
+.sdots button.dn{background:#C9F7DF}
+/* little muslim stars */
+.fact{display:grid;gap:14px;justify-items:center;text-align:center}
+.fact .bigletter .emo{font-size:clamp(3.6rem,20vw,5.5rem);line-height:1}
+.fact h2{font-size:1.8rem;line-height:1.1;text-wrap:balance}
+.fact p{font-size:1.2rem;font-weight:500;max-width:34ch}
+.fact .dots{width:100%}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <g id="o-apple"><path d="M20 13c-5-4-13-1-13 9 0 8 6 15 10 15 2 0 2-1 3-1s1 1 3 1c4 0 10-7 10-15 0-10-8-13-13-9z" fill="#FF4D5E" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 13c0-4 1-7 4-9" stroke="#1B2559" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M23 8c3-3 7-2 8 0-3 3-6 3-8 0z" fill="#2EC27E" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"/></g>
+    <g id="o-star"><path d="M20 4l5 11 12 1.5-9 8 2.5 12L20 30.5 9.5 36.5 12 24.5 3 16.5 15 15z" fill="#FFC629" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/></g>
+    <g id="o-moon"><path d="M26 5A16 16 0 1 0 35 27 13 13 0 1 1 26 5z" fill="#FFC629" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/></g>
+    <g id="o-balloon"><ellipse cx="20" cy="16" rx="11" ry="13" fill="#FF5C7A" stroke="#1B2559" stroke-width="2.5"/><path d="M20 29l-3 4h6z" fill="#FF5C7A" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"/><path d="M20 33c-3 3 3 4 0 7" stroke="#1B2559" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g id="o-flower"><g fill="#FF8AD8" stroke="#1B2559" stroke-width="2"><circle cx="20" cy="9" r="6"/><circle cx="31" cy="17" r="6"/><circle cx="27" cy="30" r="6"/><circle cx="13" cy="30" r="6"/><circle cx="9" cy="17" r="6"/></g><circle cx="20" cy="21" r="6" fill="#FFC629" stroke="#1B2559" stroke-width="2"/></g>
+    <g id="o-fish"><path d="M4 20c6-10 18-10 24 0-6 10-18 10-24 0z" fill="#38BDF8" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 20l9-8v16z" fill="#38BDF8" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/><circle cx="12" cy="18" r="2" fill="#1B2559"/></g>
+  </defs>
+</svg>
+
+<div class="sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<header class="bar" id="bar"></header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- saved progress (this browser only) ---------- */
+const KEY = 'noors-learning-land-v1';
+let S = { stars: 0, badges: {}, level: 0, sound: true, voice: true, seen: [], traced: [], matched: 0, rounds: 0, topics: [], salah: 0, fig: 'boy', vEn: '', vAr: '', speed: 1 };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- data ---------- */
+/* fully-vowelled forms so the voice pronounces each letter and word distinctly */
+const TNAME = ['أَلِف','بَاء','تَاء','ثَاء','جِيم','حَاء','خَاء','دَال','ذَال','رَاء','زَاي','سِين','شِين','صَاد','ضَاد','طَاء','ظَاء','عَيْن','غَيْن','فَاء','قَاف','كَاف','لَام','مِيم','نُون','هَاء','وَاو','يَاء'];
+const TWORD = ['أَسَد','بَطَّة','تُفَّاح','ثَعْلَب','جَمَل','حِصَان','خَرُوف','دُبّ','ذُرَة','رَسْم','زَرَافَة','سَمَكَة','شَمْس','صَقْر','ضِفْدَع','طَائِرَة','ظَرْف','عِنَب','غَيْمَة','فِيل','قَمَر','كِتَاب','لَيْمُون','مَوْز','نَحْلَة','هَدِيَّة','وَرْدَة','يَد'];
+const TEN = {'Taa':'Taa, a soft T, like in tea','Thaa':'Thaa, like th in think','Dhaal':'Dhaal, like th in this','Daal':'Daal, a soft D','Ṭaa':'Taa, a heavy T from the back of the mouth','Qaaf':'Qaaf, a deep K from the throat','Kaaf':'Kaaf, a light K','Zay':'Zay, like Z in zoo','Zaa':'Zaa, a heavy Z, like th in this, said deep','Saad':'Saad, a heavy S','Seen':'Seen, a soft S','Daad':'Daad, a heavy D','Haa':'Haa, a soft breathy H','Ha':'Haa, a light H','Khaa':'Khaa, a scratchy K H sound'};
+const LET = [
+  ['ا','Alif','ألف','أسد','asad','lion','🦁'], ['ب','Baa','باء','بطة','batta','duck','🦆'],
+  ['ت','Taa','تاء','تفاح','tuffaah','apple','🍎'], ['ث','Thaa','ثاء','ثعلب','thaʿlab','fox','🦊'],
+  ['ج','Jeem','جيم','جمل','jamal','camel','🐪'], ['ح','Haa','حاء','حصان','hisaan','horse','🐴'],
+  ['خ','Khaa','خاء','خروف','kharoof','sheep','🐑'], ['د','Daal','دال','دب','dubb','bear','🐻'],
+  ['ذ','Dhaal','ذال','ذرة','dhura','corn','🌽'], ['ر','Raa','راء','رسم','rasm','drawing','🎨'],
+  ['ز','Zay','زاي','زرافة','zaraafa','giraffe','🦒'], ['س','Seen','سين','سمكة','samaka','fish','🐟'],
+  ['ش','Sheen','شين','شمس','shams','sun','☀️'], ['ص','Saad','صاد','صقر','saqr','falcon','🦅'],
+  ['ض','Daad','ضاد','ضفدع','difdaʿ','frog','🐸'], ['ط','Ṭaa','طاء','طائرة','ṭaaʾira','airplane','✈️'],
+  ['ظ','Zaa','ظاء','ظرف','zarf','envelope','✉️'], ['ع','Ayn','عين','عنب','ʿinab','grapes','🍇'],
+  ['غ','Ghayn','غين','غيمة','ghayma','cloud','☁️'], ['ف','Faa','فاء','فيل','feel','elephant','🐘'],
+  ['ق','Qaaf','قاف','قمر','qamar','moon','🌙'], ['ك','Kaaf','كاف','كتاب','kitaab','book','📖'],
+  ['ل','Laam','لام','ليمون','laymoon','lemon','🍋'], ['م','Meem','ميم','موز','mawz','banana','🍌'],
+  ['ن','Noon','نون','نحلة','nahla','bee','🐝'], ['ه','Ha','هاء','هدية','hadiyya','gift','🎁'],
+  ['و','Waaw','واو','وردة','warda','flower','🌹'], ['ي','Yaa','ياء','يد','yad','hand','✋']
+].map(([ch, n, ar, w, wr, we, e], i) => ({ ch, n, ar, w, wr, we, e, ta: TNAME[i], tw: TWORD[i] }));
+const POOL = [14, 22, 28];
+const LCOL = ['#FFC629', '#7FE0B0', '#FF9CD5', '#8CCBFF', '#FFB27A', '#C7B6FF'];
+const ANSC = ['#FFC629', '#7FE0B0', '#FF9CD5', '#8CCBFF'];
+const OBJ = [['apple', 'apples'], ['star', 'stars'], ['moon', 'moons'], ['balloon', 'balloons'], ['flower', 'flowers'], ['fish', 'fish']];
+const CHEERS = ['Great job!', 'MashaAllah!', 'Super!', 'You did it!', 'Wonderful!', 'Fantastic!', 'Brilliant!'];
+const TRYS = ['Almost! Try again.', 'Nearly there! Try again.', 'Have another go!'];
+const HOMEMSG = ['Assalamu alaikum! Ready to play and learn?', 'Tap a game and let’s collect stars!', 'Maths and letters are fun together!', 'Bismillah, let’s begin!'];
+const LEVELS = ['Ages 6–7', 'Ages 8–9', 'Ages 10–11'];
+const LEVELNOTE = ['Smaller numbers, pictures to help, first 14 letters.', 'Numbers up to 20, times tables, first 22 letters.', 'Bigger numbers, all tables, all 28 letters.'];
+const TITLES = [[0, 'Rising Star'], [20, 'Bright Star'], [50, 'Shining Star'], [100, 'Super Star'], [200, 'Galaxy Star']];
+const BADGES = [
+  { id: 'first', name: 'First Star', desc: 'Earn your first star', c: '#FFC629', g: '★' },
+  { id: 'collector', name: 'Star Collector', desc: 'Collect 25 stars', c: '#FF8A3D', g: '25' },
+  { id: 'super', name: 'Super Star', desc: 'Collect 100 stars', c: '#FF5C7A', g: '100' },
+  { id: 'count', name: 'Counting Champ', desc: 'Score 4 or more in Counting', c: '#2FA8FF', g: '123' },
+  { id: 'add', name: 'Addition Ace', desc: 'Score 4 or more in Adding', c: '#1FC48D', g: '+' },
+  { id: 'sub', name: 'Take-Away Hero', desc: 'Score 4 or more in Taking away', c: '#FF5C7A', g: '−' },
+  { id: 'mul', name: 'Times Titan', desc: 'Score 4 or more in Times tables', c: '#7C5CFC', g: '×' },
+  { id: 'explorer', name: 'Letter Explorer', desc: 'Open 10 different letters', c: '#14B8A6', g: 'ا' },
+  { id: 'master', name: 'Alif to Yaa', desc: 'Open all 28 letters', c: '#FFB020', g: 'ي' },
+  { id: 'trace', name: 'Tracing Artist', desc: 'Trace 5 letters', c: '#FF7ACB', g: 'ب' },
+  { id: 'match', name: 'Match Master', desc: 'Finish a matching game', c: '#FF8A3D', g: '♥' },
+  { id: 'quiz', name: 'Quiz Whiz', desc: 'Score 7 or more in a quiz', c: '#4338CA', g: '?' },
+  { id: 'perfect', name: 'Perfect Round', desc: 'Get every question right first time', c: '#22C55E', g: '✓' },
+  { id: 'islam', name: 'Little Muslim Star', desc: 'Score 7 or more in the Islam quiz', c: '#FFB020', g: 'م' },
+  { id: 'faith', name: 'Faith Explorer', desc: 'Finish every Islam topic', c: '#2FA8FF', g: 'ق' },
+  { id: 'prayer', name: 'Prayer Guide', desc: 'Watch the whole prayer, from Allahu Akbar to the Salam', c: '#14B8A6', g: 'ص' }
+];
+const PLAYTITLE = { count: 'Counting', add: 'Adding', sub: 'Taking away', mul: 'Times tables', 'quiz-maths': 'Maths quiz', 'quiz-letters': 'Letters quiz', 'quiz-mixed': 'Mixed quiz', 'quiz-islam': 'Islam quiz' };
+const cleanSay = s => s.replace(/ﷺ/g, ', peace be upon him');
+const TOPICS = [
+  { id: 'pillars', name: '5 Pillars of Islam', e: '🕌', c: '#FFC629', cards: [
+    { t: 'Shahada', e: '☝️', x: 'We say there is no god but Allah, and Muhammad ﷺ is His messenger.' },
+    { t: 'Salah', e: '🤲', x: 'We pray five times every day.' },
+    { t: 'Zakat', e: '💰', x: 'We give a little of our money to help people in need.' },
+    { t: 'Sawm', e: '🌙', x: 'We fast in the month of Ramadan, from dawn until sunset.' },
+    { t: 'Hajj', e: '🕋', x: 'Muslims who are able visit the Kaaba in Makkah once in their life.' }] },
+  { id: 'prayers', name: '5 Daily Prayers', e: '🤲', c: '#8CCBFF', cards: [
+    { t: 'Fajr', e: '🌅', x: 'The dawn prayer, before sunrise. It has 2 rak’ahs.' },
+    { t: 'Dhuhr', e: '☀️', x: 'The midday prayer, after the sun passes its highest point. It has 4 rak’ahs.' },
+    { t: 'Asr', e: '🌤️', x: 'The afternoon prayer. It has 4 rak’ahs.' },
+    { t: 'Maghrib', e: '🌇', x: 'The prayer just after sunset. It has 3 rak’ahs.' },
+    { t: 'Isha', e: '🌃', x: 'The night prayer. It has 4 rak’ahs.' }] },
+  { id: 'prophets', name: 'Prophets', e: '⭐', c: '#FF9CD5', cards: [
+    { t: 'Adam', e: '🌱', x: 'The first human and the first prophet.' },
+    { t: 'Nuh', e: '🚢', x: 'Built a great ship because Allah told him to.' },
+    { t: 'Ibrahim', e: '🕋', x: 'Built the Kaaba with his son Ismail.' },
+    { t: 'Yusuf', e: '🌟', x: 'Son of Prophet Yaqub. His story teaches patience and trust in Allah.' },
+    { t: 'Musa', e: '📜', x: 'Allah sent him to guide Bani Israel. His story is told many times in the Quran.' },
+    { t: 'Muhammad ﷺ', e: '💚', x: 'The last prophet. The Quran was revealed to him.' }] },
+  { id: 'quran', name: 'The Quran', e: '📖', c: '#7FE0B0', cards: [
+    { t: 'Allah’s words', e: '📖', x: 'The Quran is the book of Allah, sent to Prophet Muhammad ﷺ.' },
+    { t: 'Jibril', e: '✨', x: 'The angel Jibril, called Gabriel in English, brought the Quran.' },
+    { t: 'Cave Hira', e: '⛰️', x: 'The first revelation came here. The first word was Iqra, which means Read!' },
+    { t: '114 surahs', e: '🔢', x: 'The Quran has 114 surahs. Al-Baqarah is the longest and Al-Kawthar the shortest.' },
+    { t: 'Al-Fatiha', e: '🌙', x: 'The first surah. It has 7 verses and we read it in every prayer.' }] }
+];
+/* first answer in each list is the right one; the app shuffles them */
+const ISLAMQ = [
+  { q: 'How many pillars of Islam are there?', o: ['5', '4', '6'], e: '🕌' },
+  { q: 'What is the first pillar of Islam?', o: ['Shahada', 'Salah', 'Zakat'], e: '☝️' },
+  { q: 'How many times do Muslims pray each day?', o: ['5', '3', '7'], e: '🤲' },
+  { q: 'How many fard rak’ahs are in Fajr prayer?', o: ['2', '3', '4'], e: '🌅' },
+  { q: 'How many rak’ahs are in Maghrib prayer?', o: ['3', '2', '4'], e: '🌇' },
+  { q: 'In which month do Muslims fast?', o: ['Ramadan', 'Shawwal', 'Muharram'], e: '🌙' },
+  { q: 'Which angel brought the Quran to Prophet Muhammad ﷺ?', o: ['Jibril', 'Mikail', 'Israfil'], e: '✨' },
+  { q: 'Where did the first revelation come?', o: ['Cave Hira', 'Cave Thawr', 'Mount Uhud'], e: '⛰️' },
+  { q: 'What is the first surah of the Quran?', o: ['Al-Fatiha', 'Al-Baqarah', 'Al-Ikhlas'], e: '📖' },
+  { q: 'How many surahs are in the Quran?', o: ['114', '99', '120'], e: '📖' },
+  { q: 'Who built the Kaaba with his son Ismail?', o: ['Ibrahim', 'Musa', 'Isa'], e: '🕋' },
+  { q: 'Who is the father of Prophet Yusuf?', o: ['Yaqub', 'Yunus', 'Ali'], e: '🌟' },
+  { q: 'Who is the last prophet?', o: ['Muhammad', 'Musa', 'Nuh'], e: '💚' },
+  { q: 'Who was the first human and the first prophet?', o: ['Adam', 'Nuh', 'Ibrahim'], e: '🌱' },
+  { q: 'Which prophet built a great ship?', o: ['Nuh', 'Musa', 'Yusuf'], e: '🚢' }
+];
+/* ---------- how to pray: poses (side view, facing the Qibla on the right) ---------- */
+const P = (b, o) => Object.assign({}, b, o);
+const _stand = { hx: 152, hy: 26, sx: 150, sy: 50, px: 150, py: 112, ex: 152, ey: 84, dx: 154, dy: 116, kx: 150, ky: 156, ax: 150, ay: 200, tx: 172, ty: 200, fin: 0, turn: 0 };
+const _jalsa = { hx: 146, hy: 88, sx: 142, sy: 112, px: 132, py: 172, ex: 150, ey: 146, dx: 158, dy: 178, kx: 170, ky: 198, ax: 118, ay: 198, tx: 100, ty: 198, fin: 0, turn: 0 };
+const POSE = {
+  stand: _stand,
+  takbir: P(_stand, { ex: 182, ey: 62, dx: 174, dy: 30 }),
+  qiyam: P(_stand, { ex: 172, ey: 74, dx: 160, dy: 68 }),
+  ruku: { hx: 216, hy: 104, sx: 192, sy: 108, px: 132, py: 112, ex: 172, ey: 134, dx: 146, dy: 158, kx: 142, ky: 156, ax: 150, ay: 200, tx: 172, ty: 200, fin: 0, turn: 0 },
+  sujud: { hx: 200, hy: 184, sx: 176, sy: 168, px: 112, py: 160, ex: 192, ey: 192, dx: 210, dy: 198, kx: 132, ky: 198, ax: 90, ay: 186, tx: 106, ty: 200, fin: 0, turn: 0 },
+  jalsa: _jalsa,
+  tashahhud: P(_jalsa, { fin: 1 }),
+  salamR: P(_jalsa, { fin: 1, turn: 1 }),
+  salamL: P(_jalsa, { fin: 1, turn: -1 })
+};
+const PKEYS = Object.keys(_stand);
+let SP = Object.assign({}, _stand), SR = {}, salRaf = 0, salTimer = 0;
+const RUKU_AR = 'اللَّهُ أَكْبَرُ\nسُبْحَانَ رَبِّيَ الْعَظِيمِ', SUJ_AR = 'اللَّهُ أَكْبَرُ\nسُبْحَانَ رَبِّيَ الْأَعْلَى';
+const SAL = [
+  { t: 'Stand and intend', sub: 'Face the Qibla', pose: 'stand', short: 'Face the Qibla', dur: 7, x: 'Stand straight on your prayer mat and face the Qibla, the direction of the Kaaba. Make the intention in your heart to pray. You do not have to say it out loud.' },
+  { t: 'Takbir', sub: 'Start the prayer', pose: 'takbir', short: 'Allahu Akbar', dur: 7, x: 'Raise both hands up to your ears (or shoulders) and say Allahu Akbar. The prayer has begun.',
+    ar: 'اللَّهُ أَكْبَرُ', tr: 'Allahu Akbar', en: 'Allah is the Greatest' },
+  { t: 'Hands on chest', sub: 'Opening dua (many Muslims say this)', pose: 'qiyam', short: 'Subhanaka Allahumma…', dur: 11, x: 'Put your right hand over your left hand on your chest. Look at the place where your forehead will touch the ground. Many Muslims quietly say this opening dua.',
+    ar: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ\nوَتَبَارَكَ اسْمُكَ\nوَتَعَالَى جَدُّكَ\nوَلَا إِلَهَ غَيْرُكَ', tr: 'Subhanaka Allahumma wa bihamdika\nWa tabarakasmuka\nWa ta‘ala jadduka\nWa la ilaha ghayruk', en: 'Glory and praise to You, O Allah.\nBlessed is Your name.\nHigh is Your majesty.\nAnd there is no god but You.' },
+  { t: 'Al-Fatiha', sub: 'The opening surah', pose: 'qiyam', short: 'Bismillah… Al-Fatiha', dur: 17, x: 'Say a‘udhu billahi minash-shaytanir-rajim (I seek Allah’s protection from Satan), then read Al-Fatiha. At the end say Ameen.',
+    ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\nالرَّحْمَٰنِ الرَّحِيمِ\nمَالِكِ يَوْمِ الدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\nصِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+    tr: 'Bismillahir-Rahmanir-Rahim\nAlhamdu lillahi Rabbil-‘alamin\nAr-Rahmanir-Rahim\nMaliki yawmid-din\nIyyaka na‘budu wa iyyaka nasta‘in\nIhdinas-siratal-mustaqim\nSiratal-ladhina an‘amta ‘alayhim, ghayril-maghdubi ‘alayhim wa lad-dallin',
+    en: 'In the name of Allah, the Most Kind, the Most Merciful.\nAll praise is for Allah, Lord of all the worlds.\nThe Most Kind, the Most Merciful.\nMaster of the Day of Judgement.\nYou alone we worship, and You alone we ask for help.\nGuide us to the straight path,\nthe path of those You have blessed, not of those who earned Your anger, nor of those who went astray.' },
+  { t: 'Another surah', sub: 'For example Al-Ikhlas', pose: 'qiyam', short: 'Qul huwa Allahu ahad…', dur: 12, x: 'After Al-Fatiha, read another surah from the Quran. Surah Al-Ikhlas is a short one to start with.',
+    ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ\nاللَّهُ الصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', tr: 'Qul huwa Allahu ahad\nAllahus-samad\nLam yalid wa lam yulad\nWa lam yakun lahu kufuwan ahad', en: 'Say: He is Allah, the One.\nAllah, the Eternal, needed by all.\nHe has no child and was not born.\nAnd there is none equal to Him.' },
+  { t: 'Ruku', sub: 'Bowing', pose: 'ruku', short: 'Subhana Rabbiyal-Azim', dur: 9, count: 3, x: 'Say Allahu Akbar and bow down. Keep your back straight and put your hands on your knees. Then say the tasbih three times.',
+    ar: RUKU_AR, tr: 'Allahu Akbar\nSubhana Rabbiyal-Azim', en: 'Allah is the Greatest\nGlory to my Lord, the Almighty' },
+  { t: 'Stand up', sub: 'Rising from ruku', pose: 'stand', short: 'Sami‘a Allahu liman hamidah', dur: 8, x: 'Stand up straight again while saying these words.',
+    ar: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ\nرَبَّنَا وَلَكَ الْحَمْدُ', tr: 'Sami‘a Allahu liman hamidah\nRabbana wa lakal-hamd', en: 'Allah hears those who praise Him.\nOur Lord, all praise is for You.' },
+  { t: 'First sujud', sub: 'Prostration', pose: 'sujud', short: 'Subhana Rabbiyal-A‘la', dur: 9, count: 3, x: 'Say Allahu Akbar and go down. Your forehead, nose, both hands, both knees and your toes touch the floor. Then say the tasbih three times.',
+    ar: SUJ_AR, tr: 'Allahu Akbar\nSubhana Rabbiyal-A‘la', en: 'Allah is the Greatest\nGlory to my Lord, the Most High' },
+  { t: 'Sit between', sub: 'Between the two sujuds', pose: 'jalsa', short: 'Rabbighfir li', dur: 7, x: 'Say Allahu Akbar and sit up calmly. Put your hands on your thighs.',
+    ar: 'اللَّهُ أَكْبَرُ\nرَبِّ اغْفِرْ لِي', tr: 'Allahu Akbar\nRabbighfir li', en: 'Allah is the Greatest\nMy Lord, forgive me' },
+  { t: 'Second sujud', sub: 'Prostration again', pose: 'sujud', short: 'Subhana Rabbiyal-A‘la', dur: 9, count: 3, x: 'Say Allahu Akbar and go down into sujud one more time. Say the tasbih three times.',
+    ar: SUJ_AR, tr: 'Allahu Akbar\nSubhana Rabbiyal-A‘la', en: 'Allah is the Greatest\nGlory to my Lord, the Most High' },
+  { t: 'Second rak’ah', sub: 'Do it all again', pose: 'stand', dur: 15, x: 'Say Allahu Akbar and stand up for the second rak’ah. Do the same again: Al-Fatiha, a surah, ruku, standing, and two sujuds. Skip the opening dua. Watch the whole round!',
+    seq: [{ p: 'stand', s: 'Allahu Akbar' }, { p: 'qiyam', s: 'Al-Fatiha + a surah' }, { p: 'ruku', s: 'Subhana Rabbiyal-Azim ×3' }, { p: 'stand', s: 'Sami‘a Allahu liman hamidah' }, { p: 'sujud', s: 'Subhana Rabbiyal-A‘la ×3' }, { p: 'jalsa', s: 'Rabbighfir li' }, { p: 'sujud', s: 'Subhana Rabbiyal-A‘la ×3' }] },
+  { t: 'Tashahhud', sub: 'Sitting at the end', pose: 'tashahhud', short: 'At-tahiyyat…', dur: 14, x: 'Sit with your hands on your thighs and say the Tashahhud. When you say Ash-hadu an la ilaha illallah, lift your pointing finger.',
+    ar: 'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ\nالسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ\nالسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ\nأَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ\nوَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+    tr: 'At-tahiyyatu lillahi was-salawatu wat-tayyibat\nAs-salamu ‘alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh\nAs-salamu ‘alayna wa ‘ala ‘ibadillahis-salihin\nAsh-hadu an la ilaha illallah\nWa ash-hadu anna Muhammadan ‘abduhu wa rasuluh',
+    en: 'All greetings, prayers and good things are for Allah.\nPeace be upon you, O Prophet, and Allah’s mercy and blessings.\nPeace be upon us and upon Allah’s righteous servants.\nI bear witness that there is no god but Allah,\nand I bear witness that Muhammad is His servant and messenger.' },
+  { t: 'Blessings', sub: 'Salawat on the Prophet ﷺ', pose: 'tashahhud', short: 'Allahumma salli ‘ala Muhammad…', dur: 16, x: 'Still sitting, ask Allah to bless Prophet Muhammad ﷺ with this dua. It is also called Durood Ibrahimiyya.',
+    ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ\nكَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ\nإِنَّكَ حَمِيدٌ مَجِيدٌ\nاللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ\nكَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ\nإِنَّكَ حَمِيدٌ مَجِيدٌ',
+    tr: 'Allahumma salli ‘ala Muhammad wa ‘ala ali Muhammad\nKama sallayta ‘ala Ibrahim wa ‘ala ali Ibrahim\nInnaka Hamidun Majid\nAllahumma barik ‘ala Muhammad wa ‘ala ali Muhammad\nKama barakta ‘ala Ibrahim wa ‘ala ali Ibrahim\nInnaka Hamidun Majid',
+    en: 'O Allah, send blessings on Muhammad and his family,\nas You sent blessings on Ibrahim and his family.\nYou are Praiseworthy and Glorious.\nO Allah, bless Muhammad and his family,\nas You blessed Ibrahim and his family.\nYou are Praiseworthy and Glorious.' },
+  { t: 'A dua', sub: 'Optional, before the Salam', pose: 'tashahhud', short: 'Rabbana atina fid-dunya…', dur: 10, x: 'This dua is optional. You can ask Allah for good things before you finish the prayer.',
+    ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً\nوَفِي الْآخِرَةِ حَسَنَةً\nوَقِنَا عَذَابَ النَّارِ', tr: 'Rabbana atina fid-dunya hasanah\nWa fil-akhirati hasanah\nWa qina ‘adhaban-nar', en: 'Our Lord, give us good in this world\nand good in the next,\nand protect us from the punishment of the Fire.' },
+  { t: 'Salam to the right', sub: 'Finishing the prayer', pose: 'salamR', short: 'Assalamu alaykum wa rahmatullah', dur: 8, x: 'Turn your head to the right shoulder and say the Salam.',
+    ar: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', tr: 'Assalamu alaykum wa rahmatullah', en: 'Peace be upon you, and Allah’s mercy' },
+  { t: 'Salam to the left', sub: 'The prayer is finished', pose: 'salamL', short: 'Assalamu alaykum wa rahmatullah', dur: 9, x: 'Turn your head to the left shoulder and say the Salam again. Your prayer is finished. MashaAllah!',
+    ar: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', tr: 'Assalamu alaykum wa rahmatullah', en: 'Peace be upon you, and Allah’s mercy' }
+];
+const makeIslamQ = it => ({ key: 'i' + it.q, hint: 'Think about what you learned!', prompt: it.q, say: cleanSay(it.q), visual: `<div class="pic"><span class="emo">${it.e}</span></div>`, choices: shuffle(it.o).map(o => ({ v: o, label: o })), ans: it.o[0] });
+
+/* ---------- artwork ---------- */
+const NOOR = `<svg viewBox="0 0 120 120" aria-hidden="true">
+<g fill="#F5A623" stroke="#1B2559" stroke-width="5" stroke-linejoin="round"><rect x="24" y="24" width="72" height="72" rx="12"/><rect x="24" y="24" width="72" height="72" rx="12" transform="rotate(45 60 60)"/></g>
+<g fill="#FFD23F"><rect x="24" y="24" width="72" height="72" rx="12"/><rect x="24" y="24" width="72" height="72" rx="12" transform="rotate(45 60 60)"/></g>
+<g fill="#FF8FA3" opacity=".75"><circle cx="39" cy="68" r="6"/><circle cx="81" cy="68" r="6"/></g>
+<g class="f-idle"><g class="eyes" fill="#1B2559"><circle cx="48" cy="56" r="6"/><circle cx="72" cy="56" r="6"/><circle cx="50" cy="54" r="2" fill="#fff"/><circle cx="74" cy="54" r="2" fill="#fff"/></g><path d="M50 70 Q60 80 70 70" fill="none" stroke="#1B2559" stroke-width="4" stroke-linecap="round"/></g>
+<g class="f-think"><g class="eyes" fill="#1B2559"><circle cx="50" cy="52" r="6"/><circle cx="74" cy="52" r="6"/><circle cx="52" cy="50" r="2" fill="#fff"/><circle cx="76" cy="50" r="2" fill="#fff"/></g><ellipse cx="62" cy="74" rx="4" ry="5" fill="#1B2559"/></g>
+<g class="f-happy"><path d="M40 58 Q48 48 56 58 M64 58 Q72 48 80 58" fill="none" stroke="#1B2559" stroke-width="4.5" stroke-linecap="round"/><path d="M44 68 Q60 96 76 68 Z" fill="#1B2559"/><path d="M52 79 Q60 88 68 79 Q60 75 52 79 Z" fill="#FF6B7A"/></g>
+</svg>`;
+const OWL = `<svg viewBox="0 0 120 120" aria-hidden="true">
+<g stroke="#1B2559" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M27 40 22 12l25 14z" fill="#7C5CFC"/><path d="M93 40l5-28-25 14z" fill="#7C5CFC"/>
+<ellipse cx="60" cy="68" rx="38" ry="42" fill="#7C5CFC"/>
+<path d="M24 66 q-14 20 4 38 3 -20 4 -36z" fill="#6445E8"/><path d="M96 66 q14 20 -4 38 -3 -20 -4 -36z" fill="#6445E8"/>
+<ellipse cx="60" cy="88" rx="22" ry="21" fill="#EDE7FF" stroke="none"/>
+<circle cx="43" cy="52" r="15" fill="#fff"/><circle cx="77" cy="52" r="15" fill="#fff"/>
+<path d="M53 62h14l-7 11z" fill="#FFC629" stroke-width="3.5"/>
+<path d="M46 108l-4 8M52 109l-1 8M74 108l4 8M68 109l1 8" stroke="#FF8A3D" stroke-width="4" fill="none"/>
+</g>
+<g class="f-idle"><g class="eyes" fill="#1B2559"><circle cx="44" cy="53" r="6.5"/><circle cx="76" cy="53" r="6.5"/><circle cx="46" cy="51" r="2.2" fill="#fff"/><circle cx="78" cy="51" r="2.2" fill="#fff"/></g></g>
+<g class="f-think"><g class="eyes" fill="#1B2559"><circle cx="48" cy="47" r="6.5"/><circle cx="80" cy="47" r="6.5"/></g></g>
+<g class="f-happy"><path d="M35 55q8-11 16 0M69 55q8-11 16 0" fill="none" stroke="#1B2559" stroke-width="4.5" stroke-linecap="round"/></g>
+</svg>`;
+const IC = {
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#1B2559"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5l-6 3.4 1.3-6.7-5-4.7 6.8-.8z" fill="#fff" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#1B2559"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#1B2559" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+  clear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5" stroke="#1B2559" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="#1B2559" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="#1B2559" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#FFC629" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"/><path d="M14 6l4 4" stroke="#1B2559" stroke-width="2"/></svg>'
+};
+const starSvg = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5l-6 3.4 1.3-6.7-5-4.7 6.8-.8z" fill="${on ? '#FFC629' : '#fff'}" stroke="#1B2559" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const mascotHTML = (kind, mood, cls, attrs) => `<div class="mascot ${cls || ''} m-${mood}" ${attrs || ''}>${kind === 'owl' ? OWL : NOOR}</div>`;
+const medal = (b, lock) => `<svg class="medal${lock ? ' lock' : ''}" viewBox="0 0 80 96" aria-hidden="true"><path d="M26 2h14l6 34H30z" fill="#FF5C7A" stroke="#1B2559" stroke-width="3" stroke-linejoin="round"/><path d="M54 2H40l-6 34h16z" fill="#2FA8FF" stroke="#1B2559" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="58" r="30" fill="${b.c}" stroke="#1B2559" stroke-width="4"/><circle cx="40" cy="58" r="22" fill="#fff" fill-opacity=".28"/><text x="40" y="58" text-anchor="middle" dominant-baseline="central" font-size="${b.g.length >= 3 ? 20 : b.g.length === 2 ? 26 : 32}" font-weight="700" fill="#fff" stroke="#1B2559" stroke-width="1.5" paint-order="stroke" class="${/[؀-ۿ]/.test(b.g) ? 'ar' : ''}">${lock ? '?' : b.g}</text></svg>`;
+const ob = (id, gone, i) => `<span class="ob${gone ? ' gone' : ''}" style="--d:${i * 40}ms"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o-${id}"/></svg></span>`;
+const objs = (id, n, gone = 0) => Array.from({ length: n }, (_, i) => ob(id, i >= n - gone, i)).join('');
+
+/* ---------- sound effects (made in the browser) ---------- */
+let ac = null, master = null, nbuf = null;
+function initAudio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  ac = new A(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination);
+  nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+const env = (g, n, p, d) => { g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(p, n + .015); g.gain.exponentialRampToValueAtTime(.0001, n + d); };
+function tone(type, f0, f1, dur, peak, delay = 0) {
+  if (!ac || !S.sound) return;
+  const n = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, n); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, n + dur);
+  env(g, n, peak, dur); o.connect(g); g.connect(master); o.start(n); o.stop(n + dur + .05);
+}
+function noise(dur, type, f0, f1, peak) {
+  if (!ac || !S.sound) return;
+  const n = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nbuf; f.type = type; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + dur);
+  env(g, n, peak, dur); s.connect(f); f.connect(g); g.connect(master); s.start(n); s.stop(n + dur + .05);
+}
+const sfx = {
+  tap: () => tone('sine', 520, 780, .09, .25),
+  pop: () => tone('sine', 350, 950, .14, .4),
+  whoosh: () => noise(.4, 'bandpass', 300, 3000, .4),
+  good: () => [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .35, .2, i * .07)),
+  bad: () => tone('sine', 330, 220, .25, .3),
+  star: () => { tone('sine', 1319, 1319, .2, .2); tone('sine', 1760, 1760, .3, .2, .09); },
+  flip: () => tone('triangle', 700, 500, .08, .2),
+  fan: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone('triangle', f, f, .5, .2, i * .09)); noise(.3, 'highpass', 1500, 6000, .3); }
+};
+
+/* ---------- speech (the device's own voices) ---------- */
+const synth = window.speechSynthesis || null; let VOICES = [];
+const loadV = () => { if (synth) VOICES = synth.getVoices() || []; };
+loadV();
+const NAT = /natural|neural|online|premium|enhanced|wavenet|studio|siri|google/i;
+const BAD = /compact|espeak|robot|zarvox|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|organ|pipe|trinoids|whisper|wobble|albert|fred|ralph|kathy/i;
+const vScore = v => (NAT.test(v.name) ? 40 : 0) + (!v.localService ? 25 : 0) - (BAD.test(v.name) ? 100 : 0) + (/female|samantha|karen|tessa|moira|fiona|victoria|allison|ava|zira|aria|jenny|hazel|libby|sonia|serena|kate|laila|hoda|zariyah|salma/i.test(v.name) ? 8 : 0) + (/en[-_](US|GB|AU)/i.test(v.lang) ? 4 : 0);
+const pickV = (re, saved) => { const l = VOICES.filter(v => re.test(v.lang)); if (!l.length) return undefined; return l.find(v => v.name === saved) || l.slice().sort((a, b) => vScore(b) - vScore(a))[0]; };
+const arVoice = () => pickV(/^ar/i, S.vAr);
+const enVoice = () => pickV(/^en/i, S.vEn);
+const vOpts = (re, saved) => '<option value="">Best available (automatic)</option>' + VOICES.filter(v => re.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)).map(v => `<option value="${v.name.replace(/"/g, '&quot;')}"${v.name === saved ? ' selected' : ''}>${v.name}${v.localService ? '' : ' · online'}</option>`).join('');
+let warned = 0, sid = 0;
+function warnSpeech(msg) {
+  if (warned > 1 || toastBusy) return; warned++;
+  const t = $('#toast'); t.innerHTML = `<div>${msg}</div>`; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 6500);
+}
+const NOVOICE = 'No sound from the voice? Turn the volume up, switch off silent mode, and check that a text-to-speech voice is installed on this device.';
+function speak(text, lang, opts, force) {
+  if (!text || (!force && !S.voice)) return;
+  if (!synth) { if (force) warnSpeech('This browser cannot read aloud. Try Chrome or Safari.'); return; }
+  const my = ++sid;
+  try {
+    synth.cancel(); if (synth.resume) synth.resume();
+    const u = new SpeechSynthesisUtterance(text); let v, started = false;
+    if (lang === 'ar') { v = arVoice(); u.lang = v ? v.lang : 'ar-SA'; } else { v = enVoice(); u.lang = v ? v.lang : 'en-US'; }
+    if (v) u.voice = v; u.rate = ((opts && opts.rate) || .9) * (S.speed || 1); u.pitch = (opts && opts.pitch) ? Math.min(opts.pitch, 1.1) : 1;
+    u.onstart = () => { started = true; };
+    u.onerror = ev => { if (force && my === sid && ev && ev.error !== 'canceled' && ev.error !== 'interrupted') warnSpeech(NOVOICE); };
+    setTimeout(() => { try { synth.speak(u); } catch (e) {} }, 80);
+    if (force) setTimeout(() => { if (!started && my === sid) warnSpeech(NOVOICE); }, 2500);
+  } catch (e) { if (force) warnSpeech(NOVOICE); }
+}
+const spoken = L => L.n.replace(/Ṭ/g, 'T');
+const QAR = 'ابتثجحخدذرزسشصضطظعغفقكلمنوهءي';
+let clip = null;
+function playClip(L, force, fb) {
+  if (!force && !S.voice) return;
+  const i = QAR.indexOf(L.ch); if (i < 0) return fb();
+  try {
+    if (synth) synth.cancel(); if (clip) clip.pause(); const my = ++sid;
+    clip = new Audio('audio/t' + String(i).padStart(2, '0') + '.mp3?v=2'); let bad = false;
+    const fail = () => { if (!bad && my === sid) { bad = true; fb(); } };
+    clip.onerror = fail; const p = clip.play(); if (p && p.catch) p.catch(fail);
+  } catch (e) { fb(); }
+}
+function speakLetter(L, force) { playClip(L, force, () => speakLetterTTS(L, force)); }
+function speakLetterTTS(L, force) { if (arVoice()) speak(L.ta, 'ar', { rate: .6, pitch: 1 }, force); else speak(TEN[L.n] || (spoken(L) + '.'), 'en', { rate: .75 }, force); }
+function speakWord(L, force) { if (arVoice()) speak(L.tw, 'ar', { rate: .6, pitch: 1 }, force); else speak(L.we + '.', 'en', { rate: .8 }, force); }
+
+/* ---------- confetti ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d'); let W = 0, H = 0, parts = [], raf = 0;
+function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+addEventListener('resize', fit); fit();
+const CC = ['#FFC629', '#FF5C7A', '#1FC48D', '#7C5CFC', '#2FA8FF', '#FF8A3D'];
+function burst(x, y, n) {
+  if (RM) return; const k = Math.min(1.2, W / 420);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = (120 + Math.random() * 260) * k; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 160 * k, g: 520 * k, r: Math.random() * 6, vr: (Math.random() - .5) * 12, w: (5 + Math.random() * 5) * k, h: (8 + Math.random() * 7) * k, c: CC[i % CC.length], life: 1.4 + Math.random() }); }
+  loop();
+}
+function rain(n) {
+  if (RM) return; const k = Math.min(1.2, W / 420);
+  for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: -Math.random() * H * .3, vx: (Math.random() - .5) * 120 * k, vy: (100 + Math.random() * 220) * k, g: 240 * k, r: Math.random() * 6, vr: (Math.random() - .5) * 10, w: (5 + Math.random() * 6) * k, h: (8 + Math.random() * 8) * k, c: CC[i % CC.length], life: 3 + Math.random() });
+  loop();
+}
+function celebrate() { rain(110); burst(W / 2, H * .45, 60); sfx.fan(); }
+let lastT = 0;
+function loop() { if (raf) return; lastT = performance.now(); raf = requestAnimationFrame(tick); }
+function tick(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; cx.clearRect(0, 0, W, H);
+  for (const p of parts) { p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.life); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); }
+  parts = parts.filter(p => p.life > 0 && p.y < H + 30);
+  raf = parts.length ? requestAnimationFrame(tick) : 0; if (!raf) cx.clearRect(0, 0, W, H);
+}
+
+/* ---------- stars, badges, toasts ---------- */
+let quiet = false, toastQ = [], toastBusy = false;
+function titleInfo() { let i = 0; TITLES.forEach((t, k) => { if (S.stars >= t[0]) i = k; }); const next = TITLES[i + 1]; return { name: TITLES[i][1], next, pct: next ? (S.stars - TITLES[i][0]) / (next[0] - TITLES[i][0]) : 1 }; }
+function addStars(n, x, y) {
+  S.stars += n; save(); checkBadges();
+  const c = $('#chip'); if (c) { $('#chipN').textContent = S.stars; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  if (x != null) { const f = document.createElement('div'); f.className = 'fstar'; f.textContent = '+' + n + ' ★'; f.style.left = x + 'px'; f.style.top = (y - 20) + 'px'; document.body.append(f); setTimeout(() => f.remove(), 950); }
+}
+function unlock(id) { if (S.badges[id]) return false; S.badges[id] = Date.now(); save(); if (!quiet) { toastQ.push(id); showToast(); } return true; }
+function checkBadges() {
+  if (S.stars >= 1) unlock('first'); if (S.stars >= 25) unlock('collector'); if (S.stars >= 100) unlock('super');
+  if (S.seen.length >= 10) unlock('explorer'); if (S.seen.length >= 28) unlock('master'); if (S.traced.length >= 5) unlock('trace'); if (S.topics.length >= 4) unlock('faith'); if (S.salah) unlock('prayer');
+}
+function showToast() {
+  if (toastBusy || !toastQ.length) return; toastBusy = true;
+  const b = BADGES.find(x => x.id === toastQ.shift()), t = $('#toast');
+  t.innerHTML = medal(b) + `<div><small>New badge!</small>${b.name}</div>`; t.classList.add('show'); sfx.fan();
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => { toastBusy = false; showToast(); }, 450); }, 3000);
+}
+
+/* ---------- question makers ---------- */
+function numChoices(ans, count, near) {
+  const set = new Set([ans]); const c = [];
+  near.forEach(d => { c.push(ans + d, ans - d); });
+  shuffle(c).forEach(v => { if (set.size < count && v > 0 && v !== ans) set.add(v); });
+  let g = 0; while (set.size < count && g++ < 60) { const v = ans + rnd(-5, 5); if (v > 0) set.add(v); }
+  return shuffle([...set]).map(v => ({ v, label: String(v) }));
+}
+function qCount(lv) {
+  const [a, b] = [[1, 10], [4, 15], [8, 20]][lv]; const n = rnd(a, b), o = pick(OBJ);
+  return { key: 'c' + n + o[0], hint: 'Count them one by one!', prompt: `How many ${o[1]}?`, say: `How many ${o[1]} can you count?`, visual: `<div class="objs" style="--osz:${n > 12 ? '2rem' : '2.6rem'}">${objs(o[0], n)}</div>`, choices: numChoices(n, lv ? 4 : 3, [1, 2, 3]), ans: n };
+}
+function qAdd(lv) {
+  let a, b; if (lv === 0) { a = rnd(1, 8); b = rnd(1, 10 - a); } else if (lv === 1) { a = rnd(2, 15); b = rnd(2, 20 - a); } else { a = rnd(12, 60); b = rnd(6, 39); }
+  const ans = a + b, o = pick(OBJ);
+  const q = { key: `a${a}+${b}`, hint: 'Put the two groups together!', choices: numChoices(ans, lv ? 4 : 3, lv === 2 ? [1, 2, 10] : [1, 2, 3]), ans };
+  if (lv === 0) { q.prompt = 'How many altogether?'; q.say = `${a} plus ${b}. How many altogether?`; q.visual = `<div class="eq"><div class="objs" style="--osz:2.1rem">${objs(o[0], a)}</div><span class="sign">+</span><div class="objs" style="--osz:2.1rem">${objs(o[0], b)}</div><span class="sign">=</span><span class="qmark">?</span></div>`; }
+  else { q.prompt = `<span class="eqbig">${a} + ${b} = ?</span>`; q.say = `${a} plus ${b} equals what?`; }
+  return q;
+}
+function qSub(lv) {
+  let a, b; if (lv === 0) { a = rnd(3, 10); b = rnd(1, a - 1); } else if (lv === 1) { a = rnd(8, 20); b = rnd(2, a - 1); } else { a = rnd(30, 99); b = rnd(5, Math.min(60, a - 5)); }
+  const ans = a - b, o = pick(OBJ);
+  const q = { key: `s${a}-${b}`, hint: 'Take some away. How many are left?', prompt: `<span class="eqbig">${a} − ${b} = ?</span>`, say: `${a} minus ${b} equals what?`, choices: numChoices(ans, lv ? 4 : 3, lv === 2 ? [1, 2, 10] : [1, 2, 3]), ans };
+  if (lv === 0) q.visual = `<div class="objs" style="--osz:2.1rem">${objs(o[0], a, b)}</div><div class="cap">The crossed ones are taken away.</div>`;
+  return q;
+}
+function qMul(lv) {
+  let a, b; if (lv === 0) { a = pick([2, 5, 10]); b = rnd(1, 5); } else if (lv === 1) { a = pick([2, 3, 4, 5, 10]); b = rnd(2, 10); } else { a = rnd(3, 12); b = rnd(3, 12); }
+  const ans = a * b, o = pick(OBJ);
+  const q = { key: `m${a}x${b}`, hint: 'Times means groups of the same size.', prompt: `<span class="eqbig">${a} × ${b} = ?</span>`, say: `${a} times ${b} equals what?`, choices: numChoices(ans, lv ? 4 : 3, [a, b, 1, 2, 10]), ans };
+  if (lv === 0) q.visual = `<div class="array">${Array.from({ length: b }, () => `<div class="objs" style="--osz:${a > 5 ? '1.3rem' : '1.7rem'}">${objs(o[0], a)}</div>`).join('')}</div><div class="cap">${b} ${b === 1 ? 'row' : 'rows'} of ${a}</div>`;
+  return q;
+}
+const lpool = lv => LET.slice(0, POOL[lv]);
+function qLName(lv) {
+  const p = lpool(lv), L = pick(p), o = shuffle(p.filter(x => x !== L)).slice(0, 2);
+  return { key: 'ln' + L.ch, owl: true, hint: 'Look at the letter. What is its name?', prompt: 'Which letter is this?', say: 'Which letter is this?', visual: `<div class="ar bigar">${L.ch}</div>`, choices: shuffle([L, ...o]).map(x => ({ v: x.n, label: x.n })), ans: L.n };
+}
+function qLFind(lv) {
+  const p = lpool(lv), L = pick(p), o = shuffle(p.filter(x => x !== L)).slice(0, 2);
+  return { key: 'lf' + L.ch, owl: true, ar: true, hint: 'Tap the right letter.', prompt: `Find the letter <b>${L.n}</b>`, say: `Find the letter ${spoken(L)}`, fn: () => speakLetter(L, true), choices: shuffle([L, ...o]).map(x => ({ v: x.ch, label: x.ch })), ans: L.ch };
+}
+function qLFirst(lv) {
+  const p = lpool(lv), L = pick(p), o = shuffle(p.filter(x => x !== L)).slice(0, 2);
+  return { key: 'lw' + L.ch, owl: true, ar: true, hint: 'Say the word. What sound does it start with?', prompt: 'Which letter does this word start with?', say: `${L.we}. Which letter does this word start with?`, visual: `<div class="pic"><span class="emo">${L.e}</span><span class="ar">${L.w}</span><span class="cap">${L.wr} · ${L.we}</span></div>`, choices: shuffle([L, ...o]).map(x => ({ v: x.ch, label: x.ch })), ans: L.ch };
+}
+function qLListen(lv) {
+  const p = lpool(lv), L = pick(p), o = shuffle(p.filter(x => x !== L)).slice(0, 2);
+  return { key: 'ls' + L.ch, owl: true, ar: true, hint: 'Listen carefully, then pick the letter.', prompt: 'Which letter do you hear?', say: 'Which letter do you hear?', fn: () => speakLetter(L, true), visual: `<button class="icon bigspeak" data-act="sayq" aria-label="Play the letter sound">${IC.speaker}</button>`, choices: shuffle([L, ...o]).map(x => ({ v: x.ch, label: x.ch })), ans: L.ch };
+}
+const TYPES = { count: qCount, add: qAdd, sub: qSub, mul: qMul, lname: qLName, lfind: qLFind, lfirst: qLFirst, llisten: qLListen };
+function makeQ(type, used) { let q, g = 0; do { q = TYPES[type](S.level); g++; } while (used.has(q.key) && g < 8); used.add(q.key); return q; }
+
+/* ---------- app state, routing ---------- */
+const app = $('#app'), bar = $('#bar'); let V = { name: 'home' };
+const TITLE = { home: 'Noor’s Learning Land', result: 'Well done!', letters: 'Arabic letters', letter: 'Letter', trace: 'Trace letters', match: 'Matching games', matchplay: 'Match the pairs', quiz: 'Quiz time', rewards: 'My rewards', islam: 'Little Muslim Stars', topic: 'Little Muslim Stars', show: 'Quiz Show', salah: 'How to pray' };
+function go(name, params) { if (synth) synth.cancel(); clearTimeout(salTimer); cancelAnimationFrame(salRaf); V = Object.assign({ name }, params || {}); sfx.whoosh(); render(); window.scrollTo(0, 0); }
+function renderBar() {
+  const home = V.name === 'home';
+  const title = V.name === 'play' ? PLAYTITLE[V.kind] : TITLE[V.name];
+  bar.innerHTML = `<div class="wrap">${home ? `<a class="icon" href="index.html" aria-label="Back to Noor’s Learners" style="text-decoration:none;display:grid;place-items:center;font-weight:700">◀</a><span class="logo">${NOOR}</span>` : `<button class="icon" data-act="home" aria-label="Back to home">${IC.home}</button>`}<h1>${title}</h1><div class="chip-stars" id="chip">${IC.star}<span id="chipN">${S.stars}</span></div></div>`;
+}
+function render() {
+  renderBar(); const fn = VIEWS[V.name]; const out = fn(); app.innerHTML = out.html; if (out.after) out.after();
+}
+const mood = m => $$('.mascot[data-live]').forEach(el => { el.classList.remove('m-idle', 'm-think', 'm-happy'); el.classList.add('m-' + m); });
+const bub = t => { const b = $('#bubble'); if (b) b.textContent = t; };
+
+/* ---------- views ---------- */
+function vHome() {
+  const t = titleInfo();
+  const tile = (act, k, c, tc, g, label, sub) => `<button class="tile" style="--c:${c};--t:${tc}" data-act="${act}"${k ? ` data-k="${k}"` : ''}><span class="g">${g}</span><span class="tl">${label}</span><span class="ts">${sub}</span></button>`;
+  const html = `
+  <section class="card hero">
+    <div class="mrow">${mascotHTML('noor', 'idle', 'big', 'data-live data-act="noor" role="button" tabindex="0" aria-label="Tap Noor to say hello"')}<div class="bubble" id="bubble">${pick(HOMEMSG)}</div></div>
+    <div class="rank"><b>${t.name}</b><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.pct * 100)}"><i style="width:${Math.max(4, Math.round(t.pct * 100))}%"></i></div><small>${S.stars} stars${t.next ? ` · ${t.next[0] - S.stars} more to become a ${t.next[1]}` : ' · You reached the top!'}</small></div>
+  </section>
+  <section class="card set">
+    <div class="lab">I am</div>
+    <div class="chips">${LEVELS.map((l, i) => `<button class="chip" data-act="lvl" data-n="${i}" aria-pressed="${S.level === i}">${l}</button>`).join('')}</div>
+    <p class="note" style="text-align:left">${LEVELNOTE[S.level]}</p>
+    <div class="chips"><button class="chip" data-act="tsnd" aria-pressed="${S.sound}">Sounds: ${S.sound ? 'on' : 'off'}</button><button class="chip" data-act="tvoice" aria-pressed="${S.voice}">Read aloud: ${S.voice ? 'on' : 'off'}</button></div>
+    <div class="lab" style="margin-top:12px">Voice</div>
+    <div class="chips"><button class="chip" data-act="spd" data-n="0.85" aria-pressed="${S.speed < 1}">Slow</button><button class="chip" data-act="spd" data-n="1" aria-pressed="${S.speed >= 1}">Normal</button><button class="chip" data-act="vtest">🔊 Test voices</button></div>
+    ${VOICES.length ? `<label class="note" style="text-align:left;display:block">English voice<select id="vsel" class="sel">${vOpts(/^en/i, S.vEn)}</select></label><label class="note" style="text-align:left;display:block">Arabic voice<select id="asel" class="sel">${VOICES.some(v => /^ar/i.test(v.lang)) ? vOpts(/^ar/i, S.vAr) : '<option>No Arabic voice installed</option>'}</select></label>` : ''}
+    <p class="note" style="text-align:left">Voices come from your phone. For a more natural sound, pick one marked “online” or “natural”, or install better voices in Settings → Text-to-speech.</p>
+  </section>
+  <h2 class="sec">Maths Land</h2>
+  <div class="tiles">
+    ${tile('play', 'count', '#2FA8FF', '#1B2559', '<b>123</b>', 'Counting', 'How many?')}
+    ${tile('play', 'add', '#1FC48D', '#1B2559', '+', 'Adding', 'Put together')}
+    ${tile('play', 'sub', '#FF5C7A', '#1B2559', '−', 'Taking away', 'How many left?')}
+    ${tile('play', 'mul', '#7C5CFC', '#fff', '×', 'Times tables', 'Groups of')}
+  </div>
+  <h2 class="sec">Arabic Garden</h2>
+  <div class="tiles">
+    ${tile('goletters', '', '#14B8A6', '#1B2559', '<span class="ar">أ</span>', 'Learn letters', 'Alif to Yaa')}
+    ${tile('gotrace', '', '#FF7ACB', '#1B2559', IC.pencil, 'Trace letters', 'Use your finger')}
+    ${tile('gomatch', '', '#FF8A3D', '#1B2559', '🃏', 'Matching', 'Find the pairs')}
+  </div>
+  <h2 class="sec">Little Muslim Stars</h2>
+  <div class="tiles">
+    ${tile('goislam', '', '#FFC629', '#1B2559', '🕌', 'Learn Islam', 'Pillars, prayers, prophets')}
+    ${tile('gosalah', '', '#FF9CD5', '#1B2559', '🤲', 'How to pray', 'Step by step')}
+    ${tile('play', 'quiz-islam', '#1FC48D', '#1B2559', '🌙', 'Islam quiz', '8 questions')}
+  </div>
+  <h2 class="sec">Challenge</h2>
+  <div class="tiles">
+    ${tile('goquiz', '', '#4338CA', '#fff', '❓', 'Quiz time', 'Test yourself')}
+    ${tile('gorewards', '', '#FFB020', '#1B2559', '🏆', 'My rewards', `${Object.keys(S.badges).length} of ${BADGES.length} badges`)}
+  </div>`;
+  return { html };
+}
+
+function vPlay() {
+  const v = V, q = v.qs[v.i];
+  const dots = v.qs.map((_, i) => `<i class="${i < v.i ? 'd' : ''}${i === v.i ? ' c' : ''}"></i>`).join('');
+  const ch = q.choices.map((c, i) => `<button class="ans${q.ar ? ' ar' : ''}" style="--c:${ANSC[i % 4]}" data-act="ans" data-v="${c.v}"><span>${c.label}</span></button>`).join('');
+  const html = `<section class="card q">
+    <div class="dots" role="img" aria-label="Question ${v.i + 1} of ${v.qs.length}">${dots}</div>
+    <div class="mrow">${mascotHTML(q.owl ? 'owl' : 'noor', 'idle', 'mini', 'data-live')}<div class="bubble" id="bubble">${q.hint}</div></div>
+    <div class="qhead"><h2 class="prompt">${q.prompt}</h2><button class="icon" data-act="sayq" aria-label="Read the question aloud">${IC.speaker}</button></div>
+    <div class="visual">${q.visual || ''}</div>
+    <div class="answers">${ch}</div></section>`;
+  return { html, after() { if (S.voice) { const t = v; setTimeout(() => { if (V === t) speakQ(q); }, 380); } } };
+}
+function speakQ(q) { if (q.fn) q.fn(); else speak(q.say, 'en', { rate: .9 }, true); }
+
+function vResult() {
+  const v = V, pct = v.score / v.total, stars = 5, on = Math.round(pct * stars);
+  const msg = pct === 1 ? 'Perfect! MashaAllah!' : pct >= .6 ? 'Great job!' : 'Good try! Keep practising.';
+  const html = `<section class="card res">
+    ${mascotHTML(v.owl ? 'owl' : 'noor', pct >= .6 ? 'happy' : 'idle', 'big', 'data-live')}
+    <h2>${msg}</h2><p class="earn">You got ${v.score} of ${v.total}</p>
+    <div class="starrow" aria-hidden="true">${Array.from({ length: stars }, (_, i) => starSvg(i < on).replace('<svg', `<svg style="--d:${i * 120}ms"`)).join('')}</div>
+    <p class="earn">+${v.score} stars${v.bonus ? ` and +${v.bonus} bonus` : ''}</p>
+    ${v.newB.length ? `<div><p class="earn">New badges!</p><div class="medals">${v.newB.map(b => `<div class="mcell pop-in">${medal(b)}<b>${b.name}</b></div>`).join('')}</div></div>` : ''}
+    <div class="row"><button class="btn lg go" data-act="again">Play again</button><button class="btn lg sun" data-act="home">Home</button></div></section>`;
+  return { html };
+}
+
+function vLetters() {
+  const warn = !synth ? `<p class="warn" role="note">This browser cannot read letters aloud. Try Chrome or Safari.</p>` : VOICES.length && !arVoice() ? `<p class="warn" role="note">This device has no Arabic voice, so letter names are read in English. Install an Arabic voice in your device settings to hear them in Arabic.</p>` : '';
+  const html = `<section class="card"><div class="mrow">${mascotHTML('owl', 'idle', 'mini', 'data-live')}<div class="bubble">Tap a letter to see it, hear it and learn a word!</div></div></section>${warn}
+  <div class="lgrid">${LET.map((L, i) => `<button class="lcard" style="--c:${LCOL[i % 6]}" data-act="openl" data-i="${i}" aria-label="${L.n}"><span class="ar">${L.ch}</span><small>${L.n}</small></button>`).join('')}</div>
+  <p class="note">${S.seen.length} of 28 letters opened</p>
+  <div class="row"><button class="btn sun" data-act="soundtest">${IC.speaker} Test sound</button></div>`;
+  return { html };
+}
+function vLetter() {
+  const i = V.idx, L = LET[i];
+  const html = `<section class="card ld">
+    <div class="bigletter" style="--c:${LCOL[i % 6]}"><span class="ar">${L.ch}</span></div>
+    <h2 class="lname">${L.n} <span class="ar">${L.ar}</span></h2>
+    <button class="btn lg sun" data-act="hearl">${IC.speaker} Hear the letter</button>
+    <div class="word"><span class="emo">${L.e}</span><div class="w"><div class="ar">${L.w}</div><div>${L.wr} · ${L.we}</div></div><button class="icon" data-act="hearw" aria-label="Hear the word">${IC.speaker}</button></div>
+    <div class="row"><button class="btn" data-act="lprev" aria-label="Previous letter">${IC.prev}</button><button class="btn pink" data-act="totrace">${IC.pencil} Trace it</button><button class="btn" data-act="lnext" aria-label="Next letter">${IC.next}</button></div></section>`;
+  return { html, after() { if (!S.seen.includes(L.ch)) { S.seen.push(L.ch); save(); checkBadges(); } if (S.voice) { const t = V; setTimeout(() => { if (V === t) speakLetter(L); }, 350); } } };
+}
+
+/* tracing */
+const FONT = sz => `800 ${sz}px "Baloo Bhaijaan 2","Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif`;
+function fitLetter(ctx, size, ch) {
+  ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = FONT(200);
+  const m = ctx.measureText(ch); let w = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0), h = (m.actualBoundingBoxAscent || 0) + (m.actualBoundingBoxDescent || 0);
+  if (!w || !h) { w = 160; h = 160; }
+  const k = Math.min(size * .74 / w, size * .74 / h), fs = 200 * k; ctx.font = FONT(fs);
+  const m2 = ctx.measureText(ch), L = m2.actualBoundingBoxLeft || 0, R = m2.actualBoundingBoxRight || w * k, A = m2.actualBoundingBoxAscent || h * k / 2, D = m2.actualBoundingBoxDescent || h * k / 2;
+  return { x: size / 2 - (R - L) / 2, y: size / 2 - (D - A) / 2 };
+}
+const TPAL = ['#FF5C7A', '#7C5CFC', '#1FC48D', '#2FA8FF', '#FF8A3D'];
+let T = { clear() {} };
+function vTrace() {
+  const i = V.idx, L = LET[i];
+  const html = `<section class="card tr">
+    <div class="mrow">${mascotHTML('owl', 'idle', 'mini', 'data-live')}<div class="bubble" id="bubble">Trace over the dots with your finger!</div></div>
+    <div class="strip" id="strip">${LET.map((x, k) => `<button class="ar${S.traced.includes(x.ch) ? ' dn' : ''}" data-act="tpick" data-i="${k}"${k === i ? ' aria-current="true"' : ''} aria-label="${x.n}">${x.ch}</button>`).join('')}</div>
+    <div class="tinfo"><b>${L.n}</b><span class="ar">${L.ar}</span></div>
+    <div class="tw" id="tw"><canvas id="tg"></canvas><canvas id="td"></canvas></div>
+    <div class="meter" role="progressbar" aria-label="How much is traced" aria-valuemin="0" aria-valuemax="100"><i id="tm"></i></div>
+    <div class="tmsg" id="tmsg">Colour in the letter!</div>
+    <div class="row"><button class="btn" data-act="tclear">${IC.clear} Clear</button><button class="btn sun" data-act="thear">${IC.speaker} Listen</button><button class="btn go" data-act="tnext">Next ${IC.next}</button></div></section>`;
+  return { html, after: traceInit };
+}
+function traceInit() {
+  const L = LET[V.idx], wrap = $('#tw'), g = $('#tg'), d = $('#td'); if (!wrap) return;
+  const act = $('#strip [aria-current]'); if (act && act.scrollIntoView) act.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const Sz = Math.max(200, Math.round(wrap.getBoundingClientRect().width)), dpr = Math.min(2, window.devicePixelRatio || 1);
+  g.width = d.width = Math.round(Sz * dpr); g.height = d.height = Math.round(Sz * dpr);
+  const gx = g.getContext('2d'), dx = d.getContext('2d'); gx.setTransform(dpr, 0, 0, dpr, 0, 0); dx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const GS = 96, mc = document.createElement('canvas'), sc = document.createElement('canvas'); mc.width = mc.height = sc.width = sc.height = GS;
+  const mx = mc.getContext('2d', { willReadFrequently: true }), sx = sc.getContext('2d', { willReadFrequently: true });
+  const BR = Sz * .075, k = GS / Sz; let mask = null, maskN = 1, ready = false, done = false, drawing = false, lx = 0, ly = 0, col = TPAL[0], lastEval = 0;
+  const tm = $('#tm'), tmsg = $('#tmsg'), tag = V;
+  function build() {
+    gx.clearRect(0, 0, Sz, Sz); const p = fitLetter(gx, Sz, L.ch);
+    gx.fillStyle = '#FFF0B8'; gx.fillText(L.ch, p.x, p.y);
+    gx.lineWidth = 4; gx.lineCap = 'round'; gx.setLineDash([.1, 10]); gx.strokeStyle = '#1B2559'; gx.strokeText(L.ch, p.x, p.y); gx.setLineDash([]);
+    mx.clearRect(0, 0, GS, GS); const q = fitLetter(mx, GS, L.ch); mx.fillStyle = '#000'; mx.fillText(L.ch, q.x, q.y);
+    const dd = mx.getImageData(0, 0, GS, GS).data; mask = new Uint8Array(GS * GS); maskN = 0;
+    for (let n = 0; n < GS * GS; n++) if (dd[n * 4 + 3] > 90) { mask[n] = 1; maskN++; }
+    maskN = Math.max(1, maskN); ready = true;
+  }
+  try { document.fonts.load(FONT(80), L.ch).then(() => { if (V === tag) build(); }, () => { if (V === tag) build(); }); } catch (e) { build(); }
+  setTimeout(() => { if (!ready && V === tag) build(); }, 1200);
+  const pos = e => { const r = d.getBoundingClientRect(); return [(e.clientX - r.left) * Sz / r.width, (e.clientY - r.top) * Sz / r.height]; };
+  const dot = (x, y) => { dx.fillStyle = col; dx.beginPath(); dx.arc(x, y, BR / 2, 0, 6.283); dx.fill(); sx.fillStyle = '#000'; sx.beginPath(); sx.arc(x * k, y * k, BR * k / 2, 0, 6.283); sx.fill(); };
+  const seg = (x0, y0, x1, y1) => { dx.strokeStyle = col; dx.lineWidth = BR; dx.lineCap = dx.lineJoin = 'round'; dx.beginPath(); dx.moveTo(x0, y0); dx.lineTo(x1, y1); dx.stroke(); sx.strokeStyle = '#000'; sx.lineWidth = BR * k; sx.lineCap = sx.lineJoin = 'round'; sx.beginPath(); sx.moveTo(x0 * k, y0 * k); sx.lineTo(x1 * k, y1 * k); sx.stroke(); };
+  function evalT() {
+    if (!ready) return; const dd = sx.getImageData(0, 0, GS, GS).data; let cov = 0, sp = 0, tot = 0;
+    for (let n = 0; n < GS * GS; n++) if (dd[n * 4 + 3] > 40) { tot++; if (mask[n]) cov++; else sp++; }
+    const c = cov / maskN, spill = tot ? sp / tot : 0, prog = Math.min(1, c / .6);
+    tm.style.width = Math.round(prog * 100) + '%'; tm.parentNode.setAttribute('aria-valuenow', Math.round(prog * 100));
+    if (done) return;
+    if (c >= .6 && spill <= .55) { done = true; win(); }
+    else if (c >= .6) tmsg.textContent = 'Try to stay inside the dots.';
+    else tmsg.textContent = c < .1 ? 'Colour in the letter!' : 'Keep going!';
+  }
+  function win() {
+    wrap.classList.add('win'); mood('happy'); sfx.good(); const r = wrap.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+    tmsg.textContent = pick(CHEERS) + ' You traced ' + L.n + '!'; bub('Wonderful tracing!');
+    const chipEl = $(`#strip [data-i="${V.idx}"]`); if (chipEl) chipEl.classList.add('dn');
+    if (!S.traced.includes(L.ch)) { S.traced.push(L.ch); save(); sfx.star(); addStars(2, r.left + r.width / 2, r.top + 40); }
+  }
+  d.addEventListener('pointerdown', e => { if (!ready) return; e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch (x) {} initAudio(); drawing = true; col = pick(TPAL); [lx, ly] = pos(e); dot(lx, ly); });
+  d.addEventListener('pointermove', e => { if (!drawing) return; const [x, y] = pos(e); seg(lx, ly, x, y); lx = x; ly = y; const n = performance.now(); if (n - lastEval > 140) { lastEval = n; evalT(); } });
+  const end = () => { if (drawing) { drawing = false; evalT(); } };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+  T = { clear() { dx.clearRect(0, 0, Sz, Sz); sx.clearRect(0, 0, GS, GS); done = false; wrap.classList.remove('win'); tm.style.width = '0'; tmsg.textContent = 'Colour in the letter!'; mood('idle'); } };
+}
+
+/* matching */
+function vMatch() {
+  const html = `<section class="card"><div class="mrow">${mascotHTML('noor', 'idle', 'mini', 'data-live')}<div class="bubble">Flip two cards. Find the pairs that belong together!</div></div></section>
+  <div class="tiles">
+    <button class="tile" style="--c:#FFC629;--t:#1B2559" data-act="matchgo" data-m="letters"><span class="g"><span class="ar">ب</span></span><span class="tl">Letters and pictures</span><span class="ts">Match a letter to its word</span></button>
+    <button class="tile" style="--c:#8CCBFF;--t:#1B2559" data-act="matchgo" data-m="maths"><span class="g"><b>3+4</b></span><span class="tl">Number pairs</span><span class="ts">Match the sum to its answer</span></button>
+  </div>`;
+  return { html };
+}
+function startMatch(mode) {
+  const lv = S.level, pairs = [4, 6, 8][lv]; let items = [];
+  if (mode === 'letters') items = shuffle(lpool(lv)).slice(0, pairs).map((L, i) => ({ id: i, a: `<span class="ar">${L.ch}</span>`, b: `<span class="emo">${L.e}</span>` }));
+  else {
+    const seen = new Set(); let g = 0;
+    while (items.length < pairs && g++ < 200) {
+      let a, b, txt, r;
+      if (lv === 0) { a = rnd(1, 8); b = rnd(1, 10 - a); txt = `${a} + ${b}`; r = a + b; }
+      else if (lv === 1) { if (Math.random() < .5) { a = rnd(2, 15); b = rnd(2, 20 - a); txt = `${a} + ${b}`; r = a + b; } else { a = rnd(8, 20); b = rnd(2, a - 1); txt = `${a} − ${b}`; r = a - b; } }
+      else { a = rnd(2, 12); b = rnd(2, 12); txt = `${a} × ${b}`; r = a * b; }
+      if (!seen.has(r)) { seen.add(r); items.push({ id: items.length, a: txt, b: String(r) }); }
+    }
+  }
+  const cards = shuffle(items.flatMap(it => [{ pid: it.id, html: it.a }, { pid: it.id, html: it.b }]));
+  if (synth) synth.cancel(); sfx.whoosh();
+  V = { name: 'matchplay', mode, cards, pairs: items.length, found: 0, moves: 0, first: -1, lock: false };
+  render(); window.scrollTo(0, 0);
+}
+function vMatchPlay() {
+  const v = V;
+  const html = `<section class="card q"><div class="mrow">${mascotHTML(v.mode === 'letters' ? 'owl' : 'noor', 'idle', 'mini', 'data-live')}<div class="bubble" id="bubble">${v.mode === 'letters' ? 'Match each letter with its picture!' : 'Match each sum with its answer!'}</div></div>
+  <div class="mgrid">${v.cards.map((c, i) => `<button class="mc" data-act="flip" data-i="${i}" aria-label="Card ${i + 1}"><span class="mci"><span class="face back">★</span><span class="face front">${c.html}</span></span></button>`).join('')}</div>
+  <div class="mstat"><span id="mmoves">Moves: 0</span><span id="mfound">Pairs: 0 / ${v.pairs}</span></div></section>`;
+  return { html };
+}
+function flipCard(btn) {
+  const v = V; if (v.name !== 'matchplay' || v.lock || btn.classList.contains('up') || btn.classList.contains('done')) return;
+  const i = +btn.dataset.i; btn.classList.add('up'); sfx.flip();
+  if (v.first < 0) { v.first = i; return; }
+  const a = v.first, b = i; v.first = -1; v.moves++; $('#mmoves').textContent = 'Moves: ' + v.moves;
+  const A = $$('.mc')[a], B = btn;
+  if (v.cards[a].pid === v.cards[b].pid) {
+    setTimeout(() => {
+      if (V !== v) return; A.classList.replace('up', 'done'); B.classList.replace('up', 'done'); v.found++; $('#mfound').textContent = `Pairs: ${v.found} / ${v.pairs}`;
+      sfx.good(); mood('happy'); bub(pick(CHEERS)); const r = B.getBoundingClientRect(); addStars(1, r.left + r.width / 2, r.top); burst(r.left + r.width / 2, r.top + r.height / 2, 18);
+      if (v.found === v.pairs) setTimeout(() => { if (V === v) finishMatch(); }, 800);
+    }, 450);
+  } else {
+    v.lock = true;
+    setTimeout(() => { if (V !== v) return; A.classList.add('miss'); B.classList.add('miss'); sfx.bad(); }, 450);
+    setTimeout(() => { if (V !== v) return; A.classList.remove('up', 'miss'); B.classList.remove('up', 'miss'); v.lock = false; }, 1050);
+  }
+}
+function finishMatch() {
+  const v = V; quiet = true; const before = Object.assign({}, S.badges);
+  const bonus = v.moves <= Math.ceil(v.pairs * 1.6) ? 2 : 0; if (bonus) addStars(bonus);
+  S.matched++; unlock('match'); if (bonus) unlock('perfect'); checkBadges(); quiet = false; save();
+  const newB = BADGES.filter(b => S.badges[b.id] && !before[b.id]), mode = v.mode;
+  V = { name: 'result', kind: 'match', score: v.pairs, total: v.pairs, bonus, newB, owl: mode === 'letters', again: () => startMatch(mode) };
+  render(); window.scrollTo(0, 0); celebrate();
+}
+
+/* quiz menu, rewards */
+function vQuiz() {
+  const html = `<section class="card"><div class="mrow">${mascotHTML('noor', 'idle', 'mini', 'data-live')}<div class="bubble">8 questions. Get 7 or more to win the Quiz Whiz badge!</div></div></section>
+  <div class="tiles">
+    <button class="tile" style="--c:#2FA8FF;--t:#1B2559" data-act="play" data-k="quiz-maths"><span class="g"><b>1+2</b></span><span class="tl">Maths quiz</span><span class="ts">Count, add, take away, times</span></button>
+    <button class="tile" style="--c:#14B8A6;--t:#1B2559" data-act="play" data-k="quiz-letters"><span class="g"><span class="ar">ا</span></span><span class="tl">Letters quiz</span><span class="ts">Names, sounds and words</span></button>
+    <button class="tile" style="--c:#7C5CFC;--t:#fff" data-act="play" data-k="quiz-mixed"><span class="g">🌟</span><span class="tl">Mixed challenge</span><span class="ts">Maths and letters together</span></button>
+    <button class="tile" style="--c:#FFC629;--t:#1B2559" data-act="play" data-k="quiz-islam"><span class="g">🕌</span><span class="tl">Islam quiz</span><span class="ts">Pillars, prayers, prophets</span></button>
+    <button class="tile" style="--c:#FF9CD5;--t:#1B2559" data-act="play" data-k="quiz-show"><span class="g">⏱️</span><span class="tl">Quiz Show</span><span class="ts">10 seconds, then a fact</span></button>
+  </div>`;
+  return { html };
+}
+function vRewards() {
+  const t = titleInfo(), n = Object.keys(S.badges).length;
+  const html = `<section class="card res">
+    ${mascotHTML('noor', 'happy', 'big', 'data-live')}
+    <h2>${t.name}</h2><p class="earn">${S.stars} stars collected</p>
+    <div class="meter" style="width:100%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.pct * 100)}"><i style="width:${Math.max(4, Math.round(t.pct * 100))}%"></i></div>
+    <p class="note">${t.next ? `${t.next[0] - S.stars} more stars to become a ${t.next[1]}` : 'You reached the top level!'}</p></section>
+  <h2 class="sec">Badges (${n} of ${BADGES.length})</h2>
+  <section class="card"><div class="bgrid">${BADGES.map(b => { const has = !!S.badges[b.id]; return `<div class="mcell">${medal(b, !has)}<b>${has ? b.name : 'Locked'}</b><small>${b.desc}</small></div>`; }).join('')}</div></section>`;
+  return { html };
+}
+function vIslam() {
+  const html = `<section class="card"><div class="mrow">${mascotHTML('noor', 'idle', 'mini', 'data-live')}<div class="bubble">Pick a topic and learn something new today!</div></div></section>
+  <div class="tiles">${TOPICS.map(t => `<button class="tile" style="--c:${t.c};--t:#1B2559" data-act="opentopic" data-t="${t.id}"><span class="g">${t.e}</span><span class="tl">${t.name}</span><span class="ts">${t.cards.length} cards${S.topics.includes(t.id) ? ' · done' : ''}</span></button>`).join('')}</div>
+  <div class="row"><button class="btn lg pink" data-act="gosalah">How to pray, step by step</button></div>
+  <div class="row"><button class="btn lg go" data-act="play" data-k="quiz-islam">Take the Islam quiz</button></div>
+  <div class="row"><button class="btn lg sun" data-act="play" data-k="quiz-show">⏱️ Quiz Show: 10 seconds each</button></div>
+  <p class="note">May peace be upon all the prophets.</p>`;
+  return { html };
+}
+function vTopic() {
+  const tp = TOPICS.find(t => t.id === V.t), i = V.i, c = tp.cards[i], last = i === tp.cards.length - 1;
+  const dots = tp.cards.map((_, k) => `<i class="${k < i ? 'd' : ''}${k === i ? ' c' : ''}"></i>`).join('');
+  const html = `<section class="card fact">
+    <div class="dots" role="img" aria-label="Card ${i + 1} of ${tp.cards.length}">${dots}</div>
+    <div class="bigletter" style="--c:${tp.c}"><span class="emo">${c.e}</span></div>
+    <h2>${c.t}</h2><p>${c.x}</p>
+    <button class="btn lg sun" data-act="hearc">${IC.speaker} Hear it</button>
+    <div class="row"><button class="btn" data-act="cprev" aria-label="Previous card"${i === 0 ? ' disabled style="opacity:.4"' : ''}>${IC.prev}</button>${last ? '<button class="btn go" data-act="goislam">Done</button>' : `<button class="btn go" data-act="cnext">Next ${IC.next}</button>`}</div></section>`;
+  return { html, after() {
+    if (last && !S.topics.includes(tp.id)) { S.topics.push(tp.id); save(); sfx.star(); addStars(2); checkBadges(); }
+    if (S.voice) { const t = V; setTimeout(() => { if (V === t) speak(cleanSay(c.t + '. ' + c.x), 'en', { rate: .9 }); }, 350); }
+  } };
+}
+/* how to pray: the figure */
+const SCENE = `<defs><linearGradient id="rug" x1="0" x2="1"><stop offset="0" stop-color="#7C5CFC"/><stop offset="1" stop-color="#FF7ACB"/></linearGradient></defs>
+<rect x="14" y="205" width="292" height="14" rx="5" fill="url(#rug)" stroke="#1B2559" stroke-width="3"/>
+<path d="M40 212h240" stroke="#fff" stroke-width="2" opacity=".6"/>
+<g transform="translate(262 140)"><path d="M0 12 8 4h32l-6 8z" fill="#444" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/><rect x="0" y="12" width="34" height="46" fill="#222" stroke="#1B2559" stroke-width="2.5"/><path d="M34 12 40 4v46l-6 8z" fill="#111" stroke="#1B2559" stroke-width="2.5" stroke-linejoin="round"/><rect x="0" y="22" width="34" height="7" fill="#FFC629"/></g>
+<text x="279" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#1B2559">Qibla</text>`;
+const limb = (id, col, w, o = true) => (o ? `<line id="o-${id}" stroke="#1B2559" stroke-width="${w + 6}" stroke-linecap="round"/>` : '') + `<line id="f-${id}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const FACE = {
+  boy: { ex1: [7, 5.5], ex2: -5.5, ey: 4, nsx: [15, 0], nsy: [7, 8], mox: [7, 0], moy: 11, blx: 5, bly: 9 },
+  girl: { ex1: [9, 8.5], ex2: -.5, ey: 2, nsx: [15.5, 4], nsy: [5, 6], mox: [9, 4], moy: 10, blx: 7, bly: 8 }
+};
+function buildFig(kind) {
+  const g = kind === 'girl', body = g ? '#7C5CFC' : '#1FC48D', legs = g ? '#7C5CFC' : '#4B5BD6', ink = '#1B2559';
+  const eyes = `<circle id="e1" r="2.3" fill="${ink}"/><circle id="e2" r="2.3" fill="${ink}" opacity="0"/>`;
+  const mouth = `<path id="mo" d="M-3 0Q0 3.2 3 0" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/>`;
+  const nose = `<circle id="ns" r="3.2" fill="#F2B48C" stroke="${ink}" stroke-width="1.5"/>`;
+  const cheek = `<circle id="bl" r="3.2" fill="#FF8FA3" opacity=".6"/>`;
+  const head = g
+    ? `<g id="hd"><path d="M-17 4Q-21 34-4 41L14 37Q21 20 16 4Z" fill="#FF7ACB" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><circle r="18" fill="#FF7ACB" stroke="${ink}" stroke-width="3"/><ellipse cx="4" cy="3" rx="11.5" ry="12.5" fill="#FFD3A8" stroke="${ink}" stroke-width="2.5"/>${cheek}${eyes}${nose}${mouth}</g>`
+    : `<g id="hd"><circle r="15" fill="#FFD3A8" stroke="${ink}" stroke-width="3"/><path d="M-15 0Q-16 8-11 12Q-9 6-6 2Z" fill="#3B2A20"/><ellipse id="ea" cx="-3" cy="5" rx="3" ry="4" fill="#F2B48C" stroke="${ink}" stroke-width="1.5"/><path d="M-15 -1A15 15 0 0 1 15 -1Z" fill="#fff" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><path d="M-14 -5Q0 -9 14 -5" fill="none" stroke="#FFC629" stroke-width="2.5"/>${cheek}${eyes}${nose}${mouth}</g>`;
+  return limb('th', legs, g ? 18 : 15) + limb('sh', legs, g ? 17 : 14) + limb('ft', '#FF8A3D', 9) + limb('to', body, g ? 27 : 25) + limb('ne', '#FFD3A8', 9, false) + head + limb('ua', body, 12) + limb('fa', body, 11) +
+    `<line id="fg" stroke="#FFD3A8" stroke-width="4" stroke-linecap="round" opacity="0"/><circle id="hn" r="6.5" fill="#FFD3A8" stroke="${ink}" stroke-width="2.5"/>`;
+}
+const LM = { th: ['px', 'py', 'kx', 'ky'], sh: ['kx', 'ky', 'ax', 'ay'], ft: ['ax', 'ay', 'tx', 'ty'], to: ['px', 'py', 'sx', 'sy'], ne: ['sx', 'sy', 'hx', 'hy'], ua: ['sx', 'sy', 'ex', 'ey'], fa: ['ex', 'ey', 'dx', 'dy'] };
+function drawPose(p) {
+  if (!SR.hd) return;
+  for (const id in LM) { const a = LM[id], els = SR[id]; if (!els) continue; els.forEach(el => { if (!el) return; el.setAttribute('x1', p[a[0]]); el.setAttribute('y1', p[a[1]]); el.setAttribute('x2', p[a[2]]); el.setAttribute('y2', p[a[3]]); }); }
+  const rot = Math.atan2(p.sy - p.py, p.sx - p.px) * 180 / Math.PI + 90;
+  SR.hd.setAttribute('transform', `translate(${p.hx} ${p.hy}) rotate(${rot})`);
+  const t = Math.max(0, p.turn), v = p.turn < 0 ? 1 + p.turn : 1, F = FACE[SR.kind] || FACE.boy, mix = (a, b) => a + (b - a) * t;
+  const put = (el, o) => { if (el) for (const k in o) el.setAttribute(k, o[k]); };
+  put(SR.e1, { cx: mix(F.ex1[0], F.ex1[1]), cy: F.ey, opacity: v }); put(SR.e2, { cx: F.ex2, cy: F.ey, opacity: t });
+  put(SR.ns, { cx: mix(F.nsx[0], F.nsx[1]), cy: mix(F.nsy[0], F.nsy[1]), opacity: v });
+  put(SR.mo, { transform: `translate(${mix(F.mox[0], F.mox[1])} ${F.moy})`, opacity: v });
+  put(SR.bl, { cx: F.blx, cy: F.bly, opacity: v * (1 - t) * .6 }); put(SR.ea, { opacity: 1 - t });
+  SR.hn.setAttribute('cx', p.dx); SR.hn.setAttribute('cy', p.dy);
+  SR.fg.setAttribute('x1', p.dx); SR.fg.setAttribute('y1', p.dy); SR.fg.setAttribute('x2', p.dx + 6 * p.fin); SR.fg.setAttribute('y2', p.dy - 16 * p.fin); SR.fg.setAttribute('opacity', p.fin);
+}
+function tweenTo(target, ms, tag, done) {
+  cancelAnimationFrame(salRaf); const from = Object.assign({}, SP), t0 = performance.now();
+  const step = now => {
+    if (V !== tag) return; const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    PKEYS.forEach(k => { SP[k] = from[k] + (target[k] - from[k]) * e; }); drawPose(SP);
+    if (t < 1) salRaf = requestAnimationFrame(step); else if (done) done();
+  };
+  salRaf = requestAnimationFrame(step);
+}
+function playSeq(seq, tag) {
+  const stp = V.step; let k = 0;
+  const run = () => {
+    if (V !== tag || V.step !== stp) return; const it = seq[k % seq.length]; k++;
+    const b = $('#sbub'); if (b) { b.textContent = it.s; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
+    tweenTo(POSE[it.p], RM ? 1 : 800, tag, () => setTimeout(run, 900));
+  };
+  run();
+}
+function vSalah() {
+  const i = V.step, st = SAL[i], last = i === SAL.length - 1;
+  const dots = SAL.map((_, k) => `<button data-act="sgo" data-i="${k}"${k === i ? ' aria-current="true"' : ''}${k < i ? ' class="dn"' : ''} aria-label="Step ${k + 1}">${k + 1}</button>`).join('');
+  const rec = st.ar ? `<div class="rec"><div class="arx">${st.ar}</div><div class="trx">${st.tr}</div><div class="enx">${st.en}</div></div>` : '';
+  const cnt = st.count ? `<div class="cnt" role="img" aria-label="Say it ${st.count} times">${Array.from({ length: st.count }, (_, k) => `<i style="--d:${(.9 + k * .8).toFixed(1)}s">${k + 1}</i>`).join('')}</div>` : '';
+  const playIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="#1B2559"/></svg>', pauseIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#1B2559"/></svg>';
+  const html = `<section class="card sal">
+    <div class="sal-scene"><svg id="sv" viewBox="0 0 320 230" role="img" aria-label="${st.t}">${SCENE}${buildFig(S.fig)}</svg><div class="sbub" id="sbub">${st.short || ''}</div></div>
+    <div class="chips" style="justify-content:center"><button class="chip" data-act="fig" data-k="boy" aria-pressed="${S.fig !== 'girl'}">Boy</button><button class="chip" data-act="fig" data-k="girl" aria-pressed="${S.fig === 'girl'}">Girl</button></div>
+    <div class="row ctrl"><button class="btn" data-act="sprev" aria-label="Previous step"${i === 0 ? ' disabled style="opacity:.4"' : ''}>${IC.prev}</button><button class="btn sun" data-act="splay">${V.playing ? pauseIc + ' Pause' : playIc + ' Play prayer'}</button><button class="btn go" data-act="snext" aria-label="Next step"${last ? ' disabled style="opacity:.4"' : ''}>${IC.next}</button></div>
+    <div><h2>${i + 1}. ${st.t}</h2><p class="subt">${st.sub}</p></div>
+    <p class="how">${st.x}</p>${cnt}${rec}
+    <div class="row"><button class="btn sun" data-act="hears">${IC.speaker} Hear it</button>${st.ar ? `<button class="btn" data-act="hearm">${IC.speaker} Meaning</button>` : ''}</div>
+    <div class="sdots">${dots}</div>
+    <p class="note">Prayers with 3 or 4 rak’ahs continue after the first sitting. Small details can differ between schools, so please learn with a parent or teacher.</p></section>`;
+  return { html, after() {
+    SR = {}; ['th', 'sh', 'ft', 'to', 'ne', 'ua', 'fa'].forEach(id => { SR[id] = [$('#o-' + id), $('#f-' + id)]; });
+    SR.hd = $('#hd'); SR.ns = $('#ns'); SR.hn = $('#hn'); SR.fg = $('#fg'); SR.kind = S.fig; ['e1', 'e2', 'mo', 'bl', 'ea'].forEach(id => { SR[id] = $('#' + id); });
+    clearTimeout(salTimer); cancelAnimationFrame(salRaf); drawPose(SP);
+    const tag = V; if (st.seq) playSeq(st.seq, tag); else tweenTo(POSE[st.pose], RM ? 1 : 900, tag);
+    if (last && !S.salah) { S.salah = 1; save(); sfx.star(); addStars(3); checkBadges(); burst(innerWidth / 2, innerHeight * .4, 40); }
+    if (V.playing) salTimer = setTimeout(() => { if (V !== tag || !V.playing) return; if (V.step < SAL.length - 1) { V.step++; render(); } else { V.playing = false; render(); } }, st.dur * 1000);
+  } };
+}
+const VIEWS = { show: vShow, salah: vSalah, islam: vIslam, topic: vTopic, home: vHome, play: vPlay, result: vResult, letters: vLetters, letter: vLetter, trace: vTrace, match: vMatch, matchplay: vMatchPlay, quiz: vQuiz, rewards: vRewards };
+
+/* ---------- rounds ---------- */
+function startRound(kind) {
+  if (kind === 'quiz-show') return startShow();
+  if (kind === 'quiz-islam') {
+    const qs = shuffle(ISLAMQ).slice(0, 8).map(makeIslamQ);
+    if (synth) synth.cancel(); sfx.whoosh();
+    V = { name: 'play', kind, qs, i: 0, tries: 0, score: 0, lock: false }; render(); window.scrollTo(0, 0); return;
+  }
+  let types, n = 5; const Mm = ['count', 'add', 'sub', 'mul'];
+  if (Mm.includes(kind)) types = Array(5).fill(kind);
+  else {
+    n = 8; const Ls = ['lname', 'lfind', 'lfirst']; if (synth) Ls.push('llisten');
+    const lt = c => Array.from({ length: c }, (_, i) => Ls[i % Ls.length]);
+    if (kind === 'quiz-maths') types = shuffle([...Mm, ...Mm]); else if (kind === 'quiz-letters') types = shuffle(lt(8)); else types = shuffle([...Mm, ...lt(4)]);
+  }
+  const used = new Set(), qs = types.slice(0, n).map(t => makeQ(t, used));
+  if (synth) synth.cancel(); sfx.whoosh();
+  V = { name: 'play', kind, qs, i: 0, tries: 0, score: 0, lock: false }; render(); window.scrollTo(0, 0);
+}
+
+/* ---------- Quiz Show (timed, with facts) ---------- */
+const SHOWQ = [
+  { q: 'How many pillars of Islam are there?', o: ['5', '4', '6'], f: 'Shahada, prayer, zakat, fasting and Hajj.' },
+  { q: 'What is the first pillar of Islam?', o: ['Shahada', 'Salah', 'Zakat'], f: 'Believing in Allah and His messenger Muhammad ﷺ.' },
+  { q: 'How many fard rak’ahs are in Fajr prayer?', o: ['2', '3', '4'], f: 'Dhuhr, Asr and Isha have 4. Maghrib has 3.' },
+  { q: 'In which month do Muslims fast?', o: ['Ramadan', 'Shawwal', 'Muharram'], f: 'We fast from dawn until sunset.' },
+  { q: 'What is the first surah of the Quran?', o: ['Al-Fatiha', 'Al-Baqarah', 'Al-Ikhlas'], f: 'It has 7 verses and we read it in every prayer.' },
+  { q: 'Which angel brought the Quran to Prophet Muhammad ﷺ?', o: ['Jibril', 'Mikail', 'Israfil'], f: 'Jibril is called Gabriel in English.' },
+  { q: 'Where did the first revelation come?', o: ['Cave Hira', 'Cave Thawr', 'Mount Uhud'], f: 'The first word was Iqra, which means Read!' },
+  { q: 'How much zakat is paid on savings?', o: ['2.5%', '10%', '5%'], f: 'Paid on savings above the nisab, held for a year.' },
+  { q: 'How many surahs are in the Quran?', o: ['114', '99', '120'], f: 'Al-Baqarah is the longest, Al-Kawthar the shortest.' },
+  { q: 'Who built the Kaaba with his son Ismail?', o: ['Ibrahim', 'Musa', 'Isa'], f: 'Prophet Ibrahim and Ismail, peace be upon them.' },
+  { q: 'Who was the first human being?', o: ['Adam', 'Nuh', 'Ibrahim'], f: 'Adam, peace be upon him, was also the first prophet.' },
+  { q: 'In which city is the Kaaba located?', o: ['Mecca', 'Medina', 'Jerusalem'], f: 'Mecca, in Saudi Arabia.' },
+  { q: 'Who is the father of Prophet Yusuf?', o: ['Yaqub', 'Yunus', 'Ali'], f: 'Prophet Yaqub, peace be upon him.' }
+];
+const SHOWSEC = 10;
+function startShow() {
+  const qs = shuffle(SHOWQ).slice(0, 10).map(x => { const c = shuffle(x.o.map((t, i) => ({ t, ok: i === 0 }))); return { q: x.q, f: x.f, c, ans: c.findIndex(z => z.ok) }; });
+  if (synth) synth.cancel(); sfx.whoosh();
+  V = { name: 'show', kind: 'quiz-show', qs, i: 0, score: 0, phase: 'ask', left: SHOWSEC };
+  render(); window.scrollTo(0, 0);
+}
+function vShow() {
+  const v = V, q = v.qs[v.i], L = ['A', 'B', 'C'], ask = v.phase === 'ask';
+  const dots = v.qs.map((_, i) => `<i class="${i < v.i ? 'd' : ''}${i === v.i ? ' c' : ''}"></i>`).join('');
+  const ch = q.c.map((c, i) => `<button class="ans${!ask && i === q.ans ? ' ok' : ''}${!ask && v.picked === i && i !== q.ans ? ' no' : ''}" style="--c:${ANSC[i % 4]}" data-act="showans" data-i="${i}"${ask ? '' : ' disabled'}><span>${L[i]}. ${c.t}</span></button>`).join('');
+  const C = 2 * Math.PI * 44;
+  const html = `<section class="card q">
+    <div class="dots" role="img" aria-label="Question ${v.i + 1} of ${v.qs.length}">${dots}</div>
+    <div class="qhead"><h2 class="prompt">${q.q}</h2><button class="icon" data-act="showsay" aria-label="Read the question aloud">${IC.speaker}</button></div>
+    ${ask ? `<div class="tmr" role="timer" aria-label="Time left"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#E4E9F7" stroke-width="10"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="#FF8A3D" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg><b id="sec">${v.left}</b></div>` : ''}
+    <div class="answers">${ch}</div>
+    ${ask ? '' : `<div class="reveal"><h3>${v.picked === q.ans ? 'Correct! MashaAllah!' : v.picked == null ? 'Time is up!' : 'Not this time.'}</h3><p><b>${L[q.ans]}. ${q.c[q.ans].t}</b></p><p>${q.f}</p><div class="row"><button class="btn lg go" data-act="shownext">${v.i === v.qs.length - 1 ? 'See my stars' : 'Next question'} ${IC.next}</button></div></div>`}
+  </section>`;
+  return { html, after() { if (ask) { const t = v; setTimeout(() => { if (V === t && t.phase === 'ask') speak(q.q, 'en', { rate: .9 }); }, 350); showTick(t); } } };
+}
+function showTick(t) {
+  clearInterval(t.tm); const C = 2 * Math.PI * 44; let el = 0;
+  t.tm = setInterval(() => {
+    if (V !== t || t.phase !== 'ask') { clearInterval(t.tm); return; }
+    el++; t.left = SHOWSEC - el; const sec = $('#sec'), ring = $('#ring'); if (sec) sec.textContent = t.left; if (ring) ring.setAttribute('stroke-dashoffset', (C * el / SHOWSEC).toFixed(1));
+    if (t.left > 0) sfx.tap(); else { clearInterval(t.tm); showReveal(t, null); }
+  }, 1000);
+}
+function showReveal(t, pick) {
+  if (V !== t || t.phase !== 'ask') return; clearInterval(t.tm); t.phase = 'reveal'; t.picked = pick; const q = t.qs[t.i];
+  if (pick === q.ans) { t.score++; sfx.good(); addStars(1); } else sfx.bad();
+  render(); if (pick === q.ans) { celebrate && burst(innerWidth / 2, innerHeight / 3, 26); }
+  if (S.voice) setTimeout(() => { if (V === t) speak((pick === q.ans ? 'Correct! ' : '') + 'The answer is ' + q.c[q.ans].t + '. ' + q.f, 'en', { rate: .9 }); }, 450);
+}
+function nextQ(t) { if (V !== t) return; V.i++; if (V.i >= V.qs.length) finishRound(); else { V.tries = 0; V.lock = false; render(); } }
+function finishRound() {
+  const v = V, total = v.qs.length, score = v.score, kind = v.kind; quiet = true; const before = Object.assign({}, S.badges);
+  const bonus = score === total ? 2 : 0; if (bonus) addStars(bonus); S.rounds++;
+  if (['count', 'add', 'sub', 'mul'].includes(kind) && score >= 4) unlock(kind);
+  if (kind.startsWith('quiz') && score >= 7) unlock('quiz'); if ((kind === 'quiz-islam' || kind === 'quiz-show') && score >= 7) unlock('islam'); if (score === total) unlock('perfect');
+  checkBadges(); quiet = false; save();
+  const newB = BADGES.filter(b => S.badges[b.id] && !before[b.id]);
+  V = { name: 'result', kind, score, total, bonus, newB, owl: kind === 'quiz-letters', again: () => startRound(kind) };
+  render(); window.scrollTo(0, 0); if (score >= Math.ceil(total * .6)) celebrate(); else sfx.pop();
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  home() { go('home'); },
+  play(b) { startRound(b.dataset.k); },
+  lvl(b) { S.level = +b.dataset.n; save(); sfx.tap(); render(); },
+  tsnd() { S.sound = !S.sound; save(); initAudio(); sfx.tap(); render(); },
+  tvoice() { S.voice = !S.voice; save(); if (!S.voice && synth) synth.cancel(); sfx.tap(); render(); },
+  noor() { mood('happy'); sfx.pop(); const m = pick(HOMEMSG); bub(m); speak(m, 'en'); setTimeout(() => { if (V.name === 'home') mood('idle'); }, 1900); },
+  goletters() { go('letters'); }, gotrace() { go('trace', { idx: 0 }); }, gomatch() { go('match'); }, goquiz() { go('quiz'); }, gorewards() { go('rewards'); },
+  goislam() { go('islam'); },
+  gosalah() { SP = Object.assign({}, _stand); go('salah', { step: 0, playing: false }); },
+  fig(b) { S.fig = b.dataset.k === 'girl' ? 'girl' : 'boy'; save(); sfx.pop(); render(); },
+  spd(b) { S.speed = +b.dataset.n; save(); sfx.tap(); render(); speak('Hello! I am Noor. Let us learn together.', 'en', null, true); },
+  vtest() { speak('Hello! I am Noor. Let us learn together.', 'en', null, true); setTimeout(() => speak('أ', 'ar', { rate: .7 }, true), 3200); },
+  showans(b) { if (V.name === 'show') showReveal(V, +b.dataset.i); },
+  showsay() { if (V.name === 'show') speak(V.qs[V.i].q, 'en', { rate: .9 }, true); },
+  shownext() { if (V.name !== 'show') return; if (V.i >= V.qs.length - 1) { clearInterval(V.tm); finishRound(); } else { V.i++; V.phase = 'ask'; V.left = SHOWSEC; V.picked = null; sfx.whoosh(); render(); window.scrollTo(0, 0); } },
+  sprev() { if (V.step > 0) { V.step--; sfx.flip(); render(); } },
+  snext() { if (V.step < SAL.length - 1) { V.step++; sfx.flip(); render(); } },
+  sgo(b) { V.step = +b.dataset.i; sfx.flip(); render(); },
+  splay() { if (!V.playing && V.step >= SAL.length - 1) V.step = 0; V.playing = !V.playing; sfx.tap(); render(); },
+  hears() { const st = SAL[V.step]; if (st.ar) { if (arVoice()) speak(st.ar.replace(/\n/g, '. '), 'ar', { rate: .65, pitch: 1.05 }, true); else speak(st.tr.replace(/\n/g, '. '), 'en', { rate: .7 }, true); } else speak(st.x, 'en', { rate: .9 }, true); sfx.tap(); },
+  hearm() { const st = SAL[V.step]; speak((st.en || st.x).replace(/\n/g, ' '), 'en', { rate: .85 }, true); sfx.tap(); },
+  opentopic(b) { go('topic', { t: b.dataset.t, i: 0 }); },
+  cnext() { V.i++; sfx.flip(); render(); }, cprev() { if (V.i > 0) V.i--; sfx.flip(); render(); },
+  hearc() { const c = TOPICS.find(t => t.id === V.t).cards[V.i]; speak(cleanSay(c.t + '. ' + c.x), 'en', { rate: .9 }, true); sfx.tap(); },
+  openl(b) { go('letter', { idx: +b.dataset.i }); },
+  lprev() { go('letter', { idx: (V.idx + 27) % 28 }); }, lnext() { go('letter', { idx: (V.idx + 1) % 28 }); },
+  hearl() { speakLetter(LET[V.idx], true); sfx.tap(); }, hearw() { speakWord(LET[V.idx], true); sfx.tap(); },
+  soundtest() { initAudio(); sfx.good(); speak('Hello! Can you hear me?', 'en', { rate: .9 }, true); },
+  totrace() { go('trace', { idx: V.idx }); },
+  tpick(b) { sfx.tap(); V = { name: 'trace', idx: +b.dataset.i }; render(); },
+  tclear() { sfx.tap(); T.clear(); }, thear() { speakLetter(LET[V.idx], true); },
+  tnext() { sfx.whoosh(); V = { name: 'trace', idx: (V.idx + 1) % 28 }; render(); },
+  matchgo(b) { startMatch(b.dataset.m); },
+  flip(b) { flipCard(b); },
+  sayq() { if (V.name === 'play') speakQ(V.qs[V.i]); },
+  again() { if (V.again) V.again(); },
+  ans(b) {
+    if (V.lock || V.name !== 'play') return; const q = V.qs[V.i], right = String(q.ans), t = V, r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (b.dataset.v === right) {
+      V.lock = true; b.classList.add('ok'); sfx.good(); mood('happy'); bub(pick(CHEERS));
+      if (V.tries === 0) { V.score++; setTimeout(sfx.star, 250); addStars(1, x, y); }
+      burst(x, y, 26); setTimeout(() => nextQ(t), 1150);
+    } else {
+      V.tries++; b.classList.add('no'); b.disabled = true; sfx.bad(); mood('think');
+      if (V.tries >= 2) { V.lock = true; const ok = $$('.ans').find(el => el.dataset.v === right); if (ok) ok.classList.add('ok'); bub('The answer is ' + q.choices.find(c => String(c.v) === right).label + '.'); setTimeout(() => nextQ(t), 1900); }
+      else bub(pick(TRYS));
+    }
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; initAudio(); const f = ACT[b.dataset.act]; if (f) f(b, e); });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'vsel') { S.vEn = t.value; save(); speak('Hello! I am Noor.', 'en', null, true); } else if (t.id === 'asel') { S.vAr = t.value; save(); speak('أ', 'ar', { rate: .7 }, true); } });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); } });
+
+if (synth) synth.onvoiceschanged = () => { loadV(); if (V.name === 'home') render(); };
+render();
+})();
+</script>

@@ -147,7 +147,7 @@ function todayPath(){
   return path;
 }
 const langSelect=()=>`<label class="sr" for="langSel">Language</label><select class="chip" id="langSel">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${k===S.lang?' selected':''}>${v.name}</option>`).join('')}</select>`;
-const WORLDS=[['quran','world-quran','📖','pw1'],['islam','quizzes','🕌','pw2'],['duas','duas','🤲','pw3'],['words','words','🔤','pw4']];
+const WORLDS=[['quran','world-quran','📖','pw1'],['islam','quizzes','🕌','pw2'],['duas','duas','🤲','pw3'],['words','words','🔤','pw4'],['land','land','🧮','pw5']];
 
 /* ---------- home ---------- */
 function home(){
@@ -161,7 +161,7 @@ function home(){
     ${all?`<div class="tdone">🎉 ${esc(t('pathDone'))} <small>${esc(t('pathDays').replace('{n}',S.pathDays||1))}</small></div>`:''}
     <ol class="steps">${path.map((st,i)=>{const d=acts.includes(st.key);return `<li class="step${d?' done':''}"><a href="#${st.href}"><span class="sic${st.icon.length<=2&&/[؀-ۿ]/.test(st.icon)?' ar':''}">${d?'✓':st.icon}</span><span class="stx"><small>${esc(t('w_'+st.w))}</small><b>${esc(st.title)}</b></span><span class="sgo">${d?esc(t('doneLbl')):esc(t('go'))+' ▶'}</span></a></li>`}).join('')}</ol></section>
   <h2 class="sec">${esc(t('explore'))}</h2>
-  <div class="worlds">${WORLDS.map(([k,h,ic,c])=>`<a class="world ${c}" href="#${h}"><span class="wic">${ic}</span><b>${esc(t('w_'+k))}</b><span>${esc(t('w_'+k+'_d'))}</span></a>`).join('')}</div>
+  <div class="worlds">${WORLDS.map(([k,h,ic,c])=>`<a class="world ${c}" href="${k==='land'?'land.html':'#'+h}"><span class="wic">${ic}</span><b>${esc(t('w_'+k))}</b><span>${esc(t('w_'+k+'_d'))}</span></a>`).join('')}</div>
   <p style="text-align:center;margin:22px 0 0"><a class="small" href="#parents" style="text-decoration:none;color:inherit">🔒 ${esc(t('forParents'))}</a></p>`;
   wire(); if(all&&!S.today.cheered){ S.today.cheered=true; save(); confetti(60); unlock(); }
 }
